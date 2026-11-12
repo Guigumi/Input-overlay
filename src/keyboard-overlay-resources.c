@@ -198,11 +198,11 @@ void keyboard_resources_update_labels(struct keyboard_overlay_gg_data *keyboard,
 void keyboard_resources_init(struct keyboard_overlay_gg_data *keyboard)
 {
 	const char *image_paths[] = {"images/key-main.png", "images/h128.png", "images/400.png", "images/v128.png"};
-	gs_image_file_t *images[] = {&keyboard->main_image, &keyboard->wide_image, &keyboard->space_image,
-					      &keyboard->vertical_image};
+	gs_image_file_ex_t *images[] = {&keyboard->main_image, &keyboard->wide_image, &keyboard->space_image,
+					       &keyboard->vertical_image};
 	for (size_t i = 0; i < sizeof(images) / sizeof(images[0]); i++) {
 		char *image_path = obs_module_file(image_paths[i]);
-		gs_image_file_init(images[i], image_path);
+		gs_image_file_ex_init(images[i], image_path, GS_IMAGE_ALPHA_STRAIGHT);
 		if (!images[i]->loaded)
 			blog(LOG_WARNING, "Failed to load image: %s", image_path);
 		bfree(image_path);
@@ -242,10 +242,10 @@ void keyboard_resources_init(struct keyboard_overlay_gg_data *keyboard)
 void keyboard_resources_free(struct keyboard_overlay_gg_data *keyboard)
 {
 	obs_enter_graphics();
-	gs_image_file_free(&keyboard->main_image);
-	gs_image_file_free(&keyboard->wide_image);
-	gs_image_file_free(&keyboard->space_image);
-	gs_image_file_free(&keyboard->vertical_image);
+	gs_image_file_ex_free(&keyboard->main_image);
+	gs_image_file_ex_free(&keyboard->wide_image);
+	gs_image_file_ex_free(&keyboard->space_image);
+	gs_image_file_ex_free(&keyboard->vertical_image);
 	gs_texture_destroy(keyboard->procedural_texture);
 	for (size_t i = 0; i < KEYBOARD_KEY_COUNT; i++)
 		gs_texture_destroy(keyboard->keys[i].label_texture);
@@ -292,13 +292,13 @@ void keyboard_resources_render(struct keyboard_overlay_gg_data *keyboard)
 		return;
 
 	if (!keyboard->main_image.texture && keyboard->main_image.loaded)
-		gs_image_file_init_texture(&keyboard->main_image);
+		gs_image_file_ex_init_texture(&keyboard->main_image);
 	if (!keyboard->wide_image.texture && keyboard->wide_image.loaded)
-		gs_image_file_init_texture(&keyboard->wide_image);
+		gs_image_file_ex_init_texture(&keyboard->wide_image);
 	if (!keyboard->space_image.texture && keyboard->space_image.loaded)
-		gs_image_file_init_texture(&keyboard->space_image);
+		gs_image_file_ex_init_texture(&keyboard->space_image);
 	if (!keyboard->vertical_image.texture && keyboard->vertical_image.loaded)
-		gs_image_file_init_texture(&keyboard->vertical_image);
+		gs_image_file_ex_init_texture(&keyboard->vertical_image);
 
 	const float idle_opacity = keyboard->idle_opacity_pct / 100.0f;
 	const float active_opacity = keyboard->active_opacity_pct / 100.0f;

@@ -61,12 +61,14 @@ Após medir o comportamento do plugin, vamos decidir quais recursos valem o cust
 - Evitar opções que deixem a configuração extensa sem resolver uma necessidade real.
 - Registrar as decisões de compatibilidade e desempenho antes de adicionar cada nova opção.
 
-## Lançamento 1.1.0
+## Lançamento 1.1.1
 
-- Distribuir Mouse e Teclado juntos no instalador `Input_overlay_gg_v1.1.0_Setup.exe`.
-- Instalar a DLL em `bin\64bit` e os assets/locales nas estruturas usadas pelo OBS.
-- Fechar o OBS antes de substituir arquivos em uso.
-- Registrar um desinstalador no Windows para remover somente os arquivos do plugin.
+- Distribuir Mouse e Teclado como pacote ZIP (sem instalador `.exe`) para evitar SmartScreen — o usuário descompacta em `%PROGRAMDATA%\obs-studio\plugins\mouse-overlay-gg\`.
+- Script `package.ps1` para gerar o ZIP (`release\Input_overlay_gg_v1.1.1.zip`) com DLL + assets.
+- Script `install.ps1` para instalação manual como administrador (alternativa ao ZIP).
+- Manter o instalador `Input_overlay_gg_v1.1.1_Setup.exe` como opção clássica (via `installer.iss` + `build-release.ps1`).
+- Instalar a DLL direto em `%PROGRAMDATA%\obs-studio\plugins\mouse-overlay-gg\` e os assets/locales em `data\` dentro dela (padrão OBS 33).
+- Registrar um desinstalador no Windows para remover somente os arquivos do plugin (apenas no instalador .exe).
 - Gerar o instalador com `build-release.ps1` a partir de um build `RelWithDebInfo` validado.
 - Atualizar README, versão do plugin, hash do instalador e notas da versão antes de publicar.
 - Testar a instalação em uma pasta limpa e confirmar o carregamento das fontes Mouse e Teclado no OBS.
@@ -82,6 +84,13 @@ Após medir o comportamento do plugin, vamos decidir quais recursos valem o cust
 - A tecla procedural e os estilos de animação estão implementados.
 - O build `RelWithDebInfo` e os testes automatizados estão passando.
 - A validação visual e funcional no OBS foi concluída sem erros de carregamento do plugin.
+- `obs-studio` atualizado de `32.2.1` para `33.0.1` no `buildspec.json` (hashes confirmados contra o release oficial do 33.0.1).
+- `plugin-support.c.in`: `obs_log` não aloca mais heap por linha de log (buffer fixo de 256 bytes).
+- `keyboard-overlay.c`: removida a amostragem duplicada de captura em `video_render`.
+- API do OBS 33 adaptada: `gs_image_file_t` → `gs_image_file_ex_t` e funções correspondentes (`_ex_init`, `_ex_free`, `_ex_init_texture`).
+- Instalação Windows adaptada para OBS 33: DLL e assets vão direto em `%PROGRAMDATA%\obs-studio\plugins\mouse-overlay-gg\` (sem `bin\64bit`).
+- `install.ps1` para instalação manual sem instalador `.exe` (evita SmartScreen); validado neste dispositivo — fontes Mouse e Teclado carregam no OBS 33.
+- Versão do plugin: `1.1.1`.
 
 ## Pós-lançamento
 

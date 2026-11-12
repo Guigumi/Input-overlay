@@ -42,8 +42,8 @@ struct mouse_click_event {
 };
 
 struct mouse_overlay_resources {
-	gs_image_file_t cursor_image;
-	gs_image_file_t trail_image;
+	gs_image_file_ex_t cursor_image;
+	gs_image_file_ex_t trail_image;
 	gs_effect_t *trail_effect;
 	gs_technique_t *trail_technique;
 	gs_eparam_t *trail_effect_image;

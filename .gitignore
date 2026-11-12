@@ -12,6 +12,8 @@
 !.gitignore
 !buildspec.json
 !installer.iss
+!install.ps1
+!package.ps1
 !build-release.ps1
 !CMakeLists.txt
 !CMakePresets.json

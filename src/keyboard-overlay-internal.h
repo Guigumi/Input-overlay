@@ -36,10 +36,10 @@ struct keyboard_overlay_key_data {
 };
 
 struct keyboard_overlay_gg_data {
-	gs_image_file_t main_image;
-	gs_image_file_t wide_image;
-	gs_image_file_t space_image;
-	gs_image_file_t vertical_image;
+	gs_image_file_ex_t main_image;
+	gs_image_file_ex_t wide_image;
+	gs_image_file_ex_t space_image;
+	gs_image_file_ex_t vertical_image;
 	gs_texture_t *procedural_texture;
 	gs_effect_t *effect;
 	gs_technique_t *effect_technique;

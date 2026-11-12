@@ -1,12 +1,12 @@
 {
     "dependencies": {
         "obs-studio": {
-            "version": "32.2.1",
+            "version": "33.0.1",
             "baseUrl": "https://github.com/obsproject/obs-studio/archive/refs/tags",
             "label": "OBS sources",
             "hashes": {
                 "macos": "db034bc3d2c137ec7f1809cbef4fc90c8948652b90a860078410482457d8a574",
-                "windows-x64": "0cc1bd46a3d60c8f4317b38c27414fc0472e04609f4e67ad2142ed1598ef5462"
+                "windows-x64": "0f228b960c099c6f6bca9f09a0c3516f14fdf1dd96e1d4702145c5d3ba8cba31"
             }
         },
         "prebuilt": {
@@ -38,7 +38,7 @@
     },
     "name": "mouse-overlay-gg",
     "displayName": "Input Overlay GG",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "author": "GUI",
     "website": "https://github.com/Guigumi/obs-plugin-gg",
     "email": "jorgeguilherme.gg@gmail.com"

@@ -4,18 +4,18 @@
 #include <util/threading.h>
 
 struct mouse_image_entry {
-	gs_image_file_t *image;
+	gs_image_file_ex_t *image;
 	const char *path;
 };
 
-static void mouse_resources_load_image(gs_image_file_t *image, const char *relative_path)
+static void mouse_resources_load_image(gs_image_file_ex_t *image, const char *relative_path)
 {
 	char *path = obs_module_file(relative_path);
 	if (!path) {
 		blog(LOG_WARNING, "Failed to resolve image path: %s", relative_path);
 		return;
 	}
-	gs_image_file_init(image, path);
+	gs_image_file_ex_init(image, path, GS_IMAGE_ALPHA_STRAIGHT);
 	if (!image->loaded)
 		blog(LOG_WARNING, "Failed to load image: %s", path);
 	bfree(path);
@@ -33,12 +33,12 @@ static void mouse_resources_init_images(struct mouse_overlay_resources *resource
 
 static void mouse_resources_free_images(struct mouse_overlay_resources *resources)
 {
-	gs_image_file_t *images[] = {
+	gs_image_file_ex_t *images[] = {
 		&resources->cursor_image,
 		&resources->trail_image,
 	};
 	for (size_t i = 0; i < sizeof(images) / sizeof(images[0]); i++)
-		gs_image_file_free(images[i]);
+		gs_image_file_ex_free(images[i]);
 }
 
 static gs_effect_t *mouse_resources_load_effect(const char *relative_path)
@@ -120,13 +120,13 @@ void mouse_resources_prepare(struct mouse_overlay_resources *resources)
 		mouse_resources_init_images(resources);
 	}
 
-	gs_image_file_t *images[] = {
+	gs_image_file_ex_t *images[] = {
 		&resources->cursor_image,
 		&resources->trail_image,
 	};
 	for (size_t i = 0; i < sizeof(images) / sizeof(images[0]); i++) {
 		if (!images[i]->texture && images[i]->loaded)
-			gs_image_file_init_texture(images[i]);
+			gs_image_file_ex_init_texture(images[i]);
 	}
 }
 

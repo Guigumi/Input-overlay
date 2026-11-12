@@ -23,17 +23,14 @@ const char *PLUGIN_VERSION = "@CMAKE_PROJECT_VERSION@";
 
 void obs_log(int log_level, const char *format, ...)
 {
-	size_t length = 4 + strlen(PLUGIN_NAME) + strlen(format);
-
-	char *template = malloc(length + 1);
-
-	snprintf(template, length, "[%s] %s", PLUGIN_NAME, format);
+	/* Avoid a heap allocation on every log line: format directly into a
+	 * fixed buffer and hand it to blogva. Long lines are truncated, which is
+	 * acceptable for diagnostics. */
+	char template[256];
+	snprintf(template, sizeof(template), "[%s] %s", PLUGIN_NAME, format);
 
 	va_list(args);
-
 	va_start(args, format);
 	blogva(log_level, template, args);
 	va_end(args);
-
-	free(template);
 }
