@@ -226,8 +226,8 @@ static void mouse_click_draw(const struct mouse_cursor_state *cursor, struct mou
 	float positions[4][2];
 	const size_t position_count = mouse_cursor_draw_positions(cursor, x, y, size, positions);
 	for (size_t i = 0; i < position_count; i++)
-		mouse_resources_draw_procedural(resources->click_effect_opacity, positions[i][0], positions[i][1], size,
-						opacity);
+		mouse_resources_draw_quad(NULL, resources->click_effect_opacity, NULL,
+					  positions[i][0], positions[i][1], size, opacity);
 }
 
 void mouse_click_render(const struct mouse_click_state *click, const struct mouse_cursor_state *cursor,

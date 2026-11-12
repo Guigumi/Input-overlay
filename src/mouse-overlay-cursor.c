@@ -220,7 +220,7 @@ void mouse_cursor_render(const struct mouse_cursor_state *cursor, struct mouse_o
 	for (size_t i = 0; i < passes; i++) {
 		gs_technique_begin_pass(resources->cursor_technique, i);
 		for (size_t j = 0; j < position_count; j++)
-			mouse_resources_draw_sprite(resources->click_effect_image, resources->click_effect_opacity,
+			mouse_resources_draw_quad(resources->click_effect_image, resources->click_effect_opacity,
 						    resources->cursor_image.texture, positions[j][0], positions[j][1],
 						    cursor->size, cursor->opacity);
 		gs_technique_end_pass(resources->cursor_technique);

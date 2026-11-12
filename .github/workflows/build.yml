@@ -28,4 +28,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Input_Overlay_GG_Installer
-          path: release/Input_overlay_gg_*_Setup.exe
+          path: release/Input-overlay_*_Setup.exe

@@ -17,6 +17,7 @@ with this program. If not, see <https://www.gnu.org/licenses/>
 */
 
 #include "mouse-capture.h"
+#include "raw-input-window.h"
 
 #include <windows.h>
 
@@ -35,7 +36,7 @@ with this program. If not, see <https://www.gnu.org/licenses/>
 #define GAME_DETECTION_HYSTERESIS_MS 2000u
 #define RAW_INPUT_RECENT_MS 500u
 #define RAW_INPUT_OWNERSHIP_CACHE_MS 1000u
-#define RAW_INPUT_WINDOW_CLASS L"MouseRawInput"
+#define MOUSE_FALLBACK_POLL_MS 5u
 
 static volatile long shared_button_state;
 static volatile long shared_left_click_sequence;
@@ -105,9 +106,10 @@ static bool query_registered_raw_mouse(RAWINPUTDEVICE *result, bool *found)
 	return success;
 }
 
-static LRESULT CALLBACK raw_input_window_proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
+static LRESULT CALLBACK mouse_raw_input_proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	UNUSED_PARAMETER(wparam);
+	UNUSED_PARAMETER(lparam);
 	if (message == WM_INPUT) {
 		RAWINPUT input;
 		UINT size = sizeof(input);
@@ -119,75 +121,45 @@ static LRESULT CALLBACK raw_input_window_proc(HWND window, UINT message, WPARAM 
 			relative_last_input_time = GetTickCount64();
 			ReleaseSRWLockExclusive(&relative_input_lock);
 		}
-		return DefWindowProcW(window, message, wparam, lparam);
-	}
-	if (message == WM_CLOSE) {
-		DestroyWindow(window);
 		return 0;
 	}
-	if (message == WM_DESTROY) {
-		PostQuitMessage(0);
-		return 0;
-	}
-	return DefWindowProcW(window, message, wparam, lparam);
+	return 0;
 }
 
 static DWORD WINAPI raw_input_thread_proc(void *param)
 {
 	UNUSED_PARAMETER(param);
 	const HINSTANCE instance = GetModuleHandleW(NULL);
-	WNDCLASSW window_class = {0};
-	window_class.lpfnWndProc = raw_input_window_proc;
-	window_class.hInstance = instance;
-	window_class.lpszClassName = RAW_INPUT_WINDOW_CLASS;
-	const ATOM class_atom = RegisterClassW(&window_class);
-	if (!class_atom) {
-		SetEvent(raw_input_ready_event);
-		return 1;
-	}
 
-	HWND window =
-		CreateWindowExW(0, RAW_INPUT_WINDOW_CLASS, L"", 0, 0, 0, 0, 0, HWND_MESSAGE, NULL, instance, NULL);
+	HWND window = raw_input_window_create(mouse_raw_input_proc, instance);
 	InterlockedExchangePointer(&raw_input_window, window);
 	if (window) {
 		RAWINPUTDEVICE existing_device;
 		bool existing_device_found;
-		RAWINPUTDEVICE device = {0};
-		device.usUsagePage = 0x01;
-		device.usUsage = 0x02;
-		device.dwFlags = RIDEV_INPUTSINK;
-		device.hwndTarget = window;
-		if (query_registered_raw_mouse(&existing_device, &existing_device_found) && !existing_device_found &&
-		    RegisterRawInputDevices(&device, 1, sizeof(device))) {
+		if (raw_input_window_query_registered(0x01, 0x02, &existing_device,
+						      &existing_device_found) &&
+		    !existing_device_found &&
+		    raw_input_window_register_device(window, 0x01, 0x02, RIDEV_INPUTSINK)) {
 			InterlockedExchange(&raw_input_registered, 1);
 			InterlockedExchange(&raw_input_available, 1);
 		}
 	}
 	SetEvent(raw_input_ready_event);
 
-	MSG message;
-	while (GetMessageW(&message, NULL, 0, 0) > 0) {
-		TranslateMessage(&message);
-		DispatchMessageW(&message);
-	}
+	raw_input_window_run(window, MOUSE_FALLBACK_POLL_MS);
 
 	RAWINPUTDEVICE current_device;
 	bool current_device_found;
 	if (InterlockedCompareExchange(&raw_input_registered, 0, 0) &&
-	    query_registered_raw_mouse(&current_device, &current_device_found) && current_device_found &&
+	    raw_input_window_query_registered(0x01, 0x02, &current_device,
+					      &current_device_found) && current_device_found &&
 	    current_device.hwndTarget == window) {
-		RAWINPUTDEVICE remove_device = {0};
-		remove_device.usUsagePage = 0x01;
-		remove_device.usUsage = 0x02;
-		remove_device.dwFlags = RIDEV_REMOVE;
-		RegisterRawInputDevices(&remove_device, 1, sizeof(remove_device));
+		raw_input_window_unregister_device(0x01, 0x02);
 	}
 	InterlockedExchange(&raw_input_registered, 0);
-	if (window && IsWindow(window))
-		DestroyWindow(window);
+	raw_input_window_destroy(window);
 	InterlockedExchangePointer(&raw_input_window, NULL);
 	InterlockedExchange(&raw_input_available, 0);
-	UnregisterClassW(RAW_INPUT_WINDOW_CLASS, instance);
 	return 0;
 }
 

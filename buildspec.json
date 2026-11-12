@@ -33,11 +33,11 @@
     },
     "platformConfig": {
         "macos": {
-            "bundleId": "com.gg.mouse-overlay-gg"
+            "bundleId": "com.input-overlay"
         }
     },
-    "name": "mouse-overlay-gg",
-    "displayName": "Input Overlay GG",
+    "name": "input-overlay",
+    "displayName": "Input-overlay",
     "version": "1.1.1",
     "author": "GUI",
     "website": "https://github.com/Guigumi/obs-plugin-gg",

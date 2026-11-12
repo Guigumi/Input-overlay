@@ -20,4 +20,4 @@ with this program. If not, see <https://www.gnu.org/licenses/>
 
 #include <obs.h>
 
-extern struct obs_source_info mouse_overlay_gg_source_info;
+extern struct obs_source_info input_overlay_source_info;

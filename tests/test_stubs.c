@@ -9,6 +9,10 @@ long test_right_click_sequence;
 bool test_left_button_down;
 bool test_right_button_down;
 
+/* Estado simulado de captura de teclado para testes. */
+static bool test_key_pressed[KEYBOARD_KEY_COUNT];
+static long test_key_press_sequence[KEYBOARD_KEY_COUNT];
+
 const char *obs_module_text(const char *text)
 {
 	return text;
@@ -19,7 +23,19 @@ void keyboard_capture_sample(enum keyboard_capture_layout layout, bool arrow_ali
 {
 	(void)layout;
 	(void)arrow_aliases;
-	memset(snapshot, 0, sizeof(*snapshot));
+	for (size_t i = 0; i < KEYBOARD_KEY_COUNT; i++) {
+		snapshot->pressed[i] = test_key_pressed[i];
+		snapshot->press_sequences[i] = test_key_press_sequence[i];
+	}
+}
+
+/* Define uma tecla simulada como pressionada ou liberada. */
+void test_key_set_pressed(enum keyboard_overlay_key key, bool pressed, long sequence)
+{
+	if (key >= KEYBOARD_KEY_COUNT)
+		return;
+	test_key_pressed[key] = pressed;
+	test_key_press_sequence[key] = sequence;
 }
 
 void mouse_capture_get_relative_totals(int64_t *x, int64_t *y)
@@ -65,21 +81,12 @@ void mouse_capture_sample_button_sequences(long *left, long *right, bool *left_d
 	*right_down = test_right_button_down;
 }
 
-void mouse_resources_draw_sprite(gs_eparam_t *image_param, gs_eparam_t *opacity_param, gs_texture_t *texture,
-					 float x, float y, float size, float opacity)
+void mouse_resources_draw_quad(gs_eparam_t *image_param, gs_eparam_t *opacity_param, gs_texture_t *texture,
+			       float x, float y, float size, float opacity)
 {
 	(void)image_param;
 	(void)opacity_param;
 	(void)texture;
-	(void)x;
-	(void)y;
-	(void)size;
-	(void)opacity;
-}
-
-void mouse_resources_draw_procedural(gs_eparam_t *opacity_param, float x, float y, float size, float opacity)
-{
-	(void)opacity_param;
 	(void)x;
 	(void)y;
 	(void)size;

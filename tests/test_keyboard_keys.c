@@ -1,6 +1,8 @@
 #include "test_harness.h"
 
 #include "keyboard-overlay-keys.h"
+#include "keyboard-capture.h"
+#include "test_stubs.h"
 
 #include <string.h>
 
@@ -274,6 +276,41 @@ static void test_keyboard_game_bonus_key(void)
 	obs_data_release(settings);
 }
 
+static void test_keyboard_capture_press_detection(void)
+{
+	struct keyboard_overlay_gg_data keyboard;
+	memset(&keyboard, 0, sizeof(keyboard));
+	obs_data_t *settings = obs_data_create();
+	obs_data_set_bool(settings, "keyboard_enabled", true);
+
+	/* Primeira atualização inicializa a captura; nenhuma tecla pressionada. */
+	keyboard_keys_update(&keyboard, settings);
+	ASSERT_FALSE(keyboard.keys[KEYBOARD_KEY_W].pressed);
+
+	/* Simula W pressionado com sequência 1. */
+	test_key_set_pressed(KEYBOARD_KEY_W, true, 1);
+	keyboard_keys_tick(&keyboard, 0.016f);
+	ASSERT_TRUE(keyboard.keys[KEYBOARD_KEY_W].pressed);
+	ASSERT_TRUE(keyboard.keys[KEYBOARD_KEY_W].color_level > 0.0f);
+
+	/* Mesmo quadro: pressionamento não é detectado novamente (mesma sequência). */
+	keyboard_keys_tick(&keyboard, 0.016f);
+	ASSERT_TRUE(keyboard.keys[KEYBOARD_KEY_W].pressed);
+	ASSERT_EQ_INT(0, keyboard.keys[KEYBOARD_KEY_W].press_sequence);
+
+	/* Nova sequência: pressionamento detectado novamente. */
+	test_key_set_pressed(KEYBOARD_KEY_W, true, 2);
+	keyboard_keys_tick(&keyboard, 0.016f);
+	ASSERT_TRUE(keyboard.keys[KEYBOARD_KEY_W].pressed);
+
+	/* Libera W. */
+	test_key_set_pressed(KEYBOARD_KEY_W, false, 2);
+	keyboard_keys_tick(&keyboard, 0.016f);
+	ASSERT_FALSE(keyboard.keys[KEYBOARD_KEY_W].pressed);
+
+	obs_data_release(settings);
+}
+
 int main(void)
 {
 	printf("--- Testes de Teclas e Validacao ---\n");
@@ -290,5 +327,6 @@ int main(void)
 	RUN_TEST(test_keyboard_render_style);
 	RUN_TEST(test_keyboard_osu_custom_keys);
 	RUN_TEST(test_keyboard_game_bonus_key);
+	RUN_TEST(test_keyboard_capture_press_detection);
 	TEST_MAIN_END();
 }

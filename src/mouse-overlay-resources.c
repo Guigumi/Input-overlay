@@ -143,7 +143,7 @@ bool mouse_resources_reload_images(obs_properties_t *props, obs_property_t *prop
 	UNUSED_PARAMETER(props);
 	UNUSED_PARAMETER(property);
 	if (data)
-		os_atomic_set_bool(&((struct mouse_overlay_gg_data *)data)->resources.images_dirty, true);
+		os_atomic_set_bool(&((struct input_overlay_data *)data)->resources.images_dirty, true);
 	return true;
 }
 
@@ -179,8 +179,8 @@ static bool mouse_resources_draw_clipped_quad(float x, float y, float size)
 	return true;
 }
 
-void mouse_resources_draw_sprite(gs_eparam_t *image_param, gs_eparam_t *opacity_param, gs_texture_t *texture, float x,
-				 float y, float size, float opacity)
+void mouse_resources_draw_quad(gs_eparam_t *image_param, gs_eparam_t *opacity_param, gs_texture_t *texture, float x,
+			       float y, float size, float opacity)
 {
 	gs_effect_set_float(opacity_param, opacity);
 	gs_effect_set_texture(image_param, texture);
@@ -188,19 +188,12 @@ void mouse_resources_draw_sprite(gs_eparam_t *image_param, gs_eparam_t *opacity_
 		return;
 	gs_matrix_push();
 	gs_matrix_translate3f(x - size / 2.0f, y - size / 2.0f, 0.0f);
-	gs_draw_sprite(texture, 0, (uint32_t)size, (uint32_t)size);
-	gs_matrix_pop();
-}
-
-void mouse_resources_draw_procedural(gs_eparam_t *opacity_param, float x, float y, float size, float opacity)
-{
-	gs_effect_set_float(opacity_param, opacity);
-	if (mouse_resources_draw_clipped_quad(x, y, size))
-		return;
-	gs_matrix_push();
-	gs_matrix_translate3f(x - size / 2.0f, y - size / 2.0f, 0.0f);
-	gs_matrix_scale3f(size, size, 1.0f);
-	gs_draw_sprite(NULL, 0, 1, 1);
+	if (texture) {
+		gs_draw_sprite(texture, 0, (uint32_t)size, (uint32_t)size);
+	} else {
+		gs_matrix_scale3f(size, size, 1.0f);
+		gs_draw_sprite(NULL, 0, 1, 1);
+	}
 	gs_matrix_pop();
 }
 

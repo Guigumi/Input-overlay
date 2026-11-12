@@ -1,4 +1,4 @@
-#define MyAppName "Input Overlay GG"
+#define MyAppName "Input-overlay"
 #define MyAppVersion "1.1.1"
 #define MyAppPublisher "GUI"
 #define MyAppURL "https://github.com/Guigumi/obs-plugin-gg"
@@ -13,11 +13,11 @@ AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}
-DefaultDirName={commonappdata}\obs-studio\plugins\mouse-overlay-gg
+DefaultDirName={commonappdata}\obs-studio\plugins\input-overlay
 DisableProgramGroupPage=yes
 PrivilegesRequired=admin
 OutputDir=release
-OutputBaseFilename=Input_overlay_gg_v1.1.1_Setup
+OutputBaseFilename=Input-overlay_v1.1.1_Setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -33,7 +33,7 @@ ArchitecturesAllowed=x64compatible
 [Files]
 ; OBS 33: DLL direto na pasta do plugin (sem bin\64bit). A subpasta bin\64bit
 ; fica como Legacy e para de carregar no OBS 34.
-Source: "build_x64\RelWithDebInfo\mouse-overlay-gg.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "build_x64\RelWithDebInfo\input-overlay.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "data\*"; DestDir: "{app}\data"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [UninstallDelete]

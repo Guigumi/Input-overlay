@@ -74,7 +74,7 @@ static obs_properties_t *mouse_overlay_get_properties(void *data)
 
 	obs_properties_t *cursor = obs_properties_create();
 	obs_properties_add_group(props, "cursor_enabled", obs_module_text("Cursor"), OBS_GROUP_CHECKABLE, cursor);
-	mouse_cursor_add_properties(cursor, data ? &((struct mouse_overlay_gg_data *)data)->cursor : NULL);
+	mouse_cursor_add_properties(cursor, data ? &((struct input_overlay_data *)data)->cursor : NULL);
 
 	obs_properties_t *trail = obs_properties_create();
 	obs_properties_add_group(props, "trail_enabled", obs_module_text("Trail"), OBS_GROUP_CHECKABLE, trail);
@@ -91,7 +91,7 @@ static obs_properties_t *mouse_overlay_get_properties(void *data)
 
 static void mouse_overlay_update(void *context, obs_data_t *settings)
 {
-	struct mouse_overlay_gg_data *data = context;
+	struct input_overlay_data *data = context;
 	mouse_cursor_update(&data->cursor, settings);
 	mouse_trail_update(&data->trail, settings);
 	mouse_click_update(&data->click, settings);
@@ -99,7 +99,7 @@ static void mouse_overlay_update(void *context, obs_data_t *settings)
 
 static void *mouse_overlay_create(obs_data_t *settings, obs_source_t *source)
 {
-	struct mouse_overlay_gg_data *data = bzalloc(sizeof(*data));
+	struct input_overlay_data *data = bzalloc(sizeof(*data));
 	data->source = source;
 	mouse_overlay_update(data, settings);
 	mouse_click_sync_sequences(&data->click);
@@ -109,7 +109,7 @@ static void *mouse_overlay_create(obs_data_t *settings, obs_source_t *source)
 
 static void mouse_overlay_destroy(void *context)
 {
-	struct mouse_overlay_gg_data *data = context;
+	struct input_overlay_data *data = context;
 	if (!data)
 		return;
 	obs_enter_graphics();
@@ -133,7 +133,7 @@ static uint32_t mouse_overlay_get_height(void *data)
 static void mouse_overlay_video_tick(void *context, float seconds)
 {
 	UNUSED_PARAMETER(seconds);
-	struct mouse_overlay_gg_data *data = context;
+	struct input_overlay_data *data = context;
 	if (!data->cursor.enabled && !data->trail.enabled && !data->click.enabled) {
 		data->cursor.visible = false;
 		data->cursor.relative_initialized = false;
@@ -169,7 +169,7 @@ static void mouse_overlay_video_tick(void *context, float seconds)
 static void mouse_overlay_video_render(void *context, gs_effect_t *effect)
 {
 	UNUSED_PARAMETER(effect);
-	struct mouse_overlay_gg_data *data = context;
+	struct input_overlay_data *data = context;
 	mouse_resources_prepare(&data->resources);
 
 	const bool draw_trail = mouse_trail_can_render(&data->trail, &data->resources);
@@ -188,8 +188,8 @@ static void mouse_overlay_video_render(void *context, gs_effect_t *effect)
 	gs_blend_state_pop();
 }
 
-struct obs_source_info mouse_overlay_gg_source_info = {
-	.id = "mouse_overlay_gg",
+struct obs_source_info input_overlay_source_info = {
+	.id = "input_overlay",
 	.type = OBS_SOURCE_TYPE_INPUT,
 	.output_flags = OBS_SOURCE_VIDEO | OBS_SOURCE_CUSTOM_DRAW | OBS_SOURCE_SRGB,
 	.get_name = mouse_overlay_get_name,

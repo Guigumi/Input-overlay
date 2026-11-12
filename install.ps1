@@ -1,8 +1,8 @@
-# Input Overlay GG - Instalação sem executável (evita SmartScreen do Windows)
+# Input-overlay - Instalação sem executável (evita SmartScreen do Windows)
 #
 # Copia a DLL do plugin e os assets para a nova pasta de plugins do OBS Studio 33:
-#   %PROGRAMDATA%\obs-studio\plugins\mouse-overlay-gg\mouse-overlay-gg.dll
-#   %PROGRAMDATA%\obs-studio\plugins\mouse-overlay-gg\data\...
+#   %PROGRAMDATA%\obs-studio\plugins\input-overlay\input-overlay.dll
+#   %PROGRAMDATA%\obs-studio\plugins\input-overlay\data\...
 #
 # O OBS 33 mudou a localização dos plugins. A DLL agora fica direto na pasta do
 # plugin (sem a subpasta bin\64bit). A localização antiga fica como "Legacy" e
@@ -22,7 +22,7 @@ param(
     [string]$ObsDir = "${env:ProgramData}\obs-studio",
 
     [Parameter(Mandatory = $false)]
-    [string]$PluginName = "mouse-overlay-gg"
+    [string]$PluginName = "input-overlay"
 )
 
 $ErrorActionPreference = "Stop"

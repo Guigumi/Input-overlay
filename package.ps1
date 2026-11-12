@@ -1,4 +1,4 @@
-# Input Overlay GG - Empacotamento para lançamento (zip, sem executável)
+# Input-overlay - Empacotamento para lançamento (zip, sem executável)
 #
 # Gera um arquivo .zip contendo a DLL e os assets, pronto para o usuário
 # descompactar manualmente na pasta de plugins do OBS.
@@ -9,7 +9,7 @@
 # Uso (PowerShell):
 #   .\package.ps1
 #
-# O zip será criado em: release\Input_overlay_gg_v1.1.1.zip
+# O zip será criado em: release\Input-overlay_v1.1.1.zip
 
 [CmdletBinding()]
 param(
@@ -23,7 +23,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$dllName = "mouse-overlay-gg.dll"
+$dllName = "input-overlay.dll"
 $buildDll = Join-Path $scriptDir "$BuildDir\$dllName"
 $dataDir = Join-Path $scriptDir "data"
 
@@ -37,7 +37,7 @@ if (!(Test-Path -LiteralPath $dataDir)) {
 $releaseDir = Join-Path $scriptDir "release"
 New-Item -ItemType Directory -Force -Path $releaseDir | Out-Null
 
-$zipName = "Input_overlay_gg_v${Version}.zip"
+$zipName = "Input-overlay_v${Version}.zip"
 $zipPath = Join-Path $releaseDir $zipName
 
 # Remove zip anterior se existir.
@@ -46,9 +46,9 @@ if (Test-Path -LiteralPath $zipPath) {
 }
 
 # Monta o conteúdo do zip em uma pasta temporária para manter a estrutura correta:
-#   mouse-overlay-gg.dll
+#   input-overlay.dll
 #   data/...
-$stagingDir = Join-Path $env:TEMP "io gg package"
+$stagingDir = Join-Path $env:TEMP "input-overlay package"
 if (Test-Path -LiteralPath $stagingDir) {
     Remove-Item -LiteralPath $stagingDir -Recurse -Force
 }
@@ -65,6 +65,6 @@ Write-Host "Pacote criado: $zipPath"
 Write-Host "`nInstruções para o usuário:"
 Write-Host "  1. Feche o OBS Studio."
 Write-Host "  2. Descompacte o zip em:"
-Write-Host "     %PROGRAMDATA%\obs-studio\plugins\mouse-overlay-gg\"
+Write-Host "     %PROGRAMDATA%\obs-studio\plugins\input-overlay\"
 Write-Host "     (criando a pasta se necessário)"
 Write-Host "  3. Inicie o OBS e adicione as fontes 'Mouse' e 'Teclado' na cena."

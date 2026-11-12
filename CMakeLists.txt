@@ -53,6 +53,7 @@ target_sources(
            src/keyboard-overlay-keys.c
            src/keyboard-overlay-resources.c
            src/keyboard-capture-win32.c
+           src/raw-input-window.c
            src/mouse-overlay.c
            src/mouse-overlay-cursor.c
            src/mouse-overlay-trail.c

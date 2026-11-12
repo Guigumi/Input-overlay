@@ -1,7 +1,7 @@
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
-$solution = Join-Path $root "build_x64\mouse-overlay-gg.sln"
+$solution = Join-Path $root "build_x64\input-overlay.sln"
 $msbuildCmd = Get-Command "msbuild.exe" -ErrorAction SilentlyContinue
 if ($msbuildCmd) {
     $msbuild = $msbuildCmd.Source
@@ -28,7 +28,7 @@ if (!$iscc) {
 	throw "Inno Setup is not installed"
 }
 
-& $msbuild $solution -t:Build -p:Configuration=Release -m -v:minimal
+& $msbuild $solution -t:Build -p:Configuration=RelWithDebInfo -m -v:minimal
 if ($LASTEXITCODE -ne 0) {
     throw "Build failed with exit code $LASTEXITCODE"
 }
@@ -61,4 +61,4 @@ if ($LASTEXITCODE -ne 0) {
     throw "Installer build failed with exit code $LASTEXITCODE"
 }
 
-Write-Host "Installer created: $(Join-Path $root 'release\Input_overlay_gg_v1.1.0_Setup.exe')"
+Write-Host "Installer created: $(Join-Path $root 'release\Input-overlay_v1.1.1_Setup.exe')"

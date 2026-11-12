@@ -275,10 +275,10 @@ static void keyboard_layout_set_osu_standard(struct keyboard_overlay_gg_data *ke
 	keyboard_layout_place_key(keyboard, KEYBOARD_KEY_X, &x, 0.0f, 1.0f, 1.0f);
 }
 
-static void keyboard_layout_set_cs2(struct keyboard_overlay_gg_data *keyboard)
+static void keyboard_layout_set_game(struct keyboard_overlay_gg_data *keyboard, int top_keys)
 {
 	float x = 0.0f;
-	for (enum keyboard_overlay_key key = KEYBOARD_KEY_1; key <= KEYBOARD_KEY_5; key++)
+	for (enum keyboard_overlay_key key = KEYBOARD_KEY_1; key <= KEYBOARD_KEY_1 + (top_keys - 1); key++)
 		keyboard_layout_place_compact_key(keyboard, key, &x, 0.0f, 1.0f);
 	x = 0.0f;
 	keyboard_layout_place_compact_key(keyboard, KEYBOARD_KEY_TAB, &x, 1.0f, 2.0f);
@@ -305,33 +305,14 @@ static void keyboard_layout_set_cs2(struct keyboard_overlay_gg_data *keyboard)
 	keyboard_layout_place_compact_key(keyboard, KEYBOARD_KEY_SPACE, &x, 4.0f, 5.0f);
 }
 
+static void keyboard_layout_set_cs2(struct keyboard_overlay_gg_data *keyboard)
+{
+	keyboard_layout_set_game(keyboard, 5);
+}
+
 static void keyboard_layout_set_valorant(struct keyboard_overlay_gg_data *keyboard)
 {
-	float x = 0.0f;
-	for (enum keyboard_overlay_key key = KEYBOARD_KEY_1; key <= KEYBOARD_KEY_4; key++)
-		keyboard_layout_place_compact_key(keyboard, key, &x, 0.0f, 1.0f);
-	x = 0.0f;
-	keyboard_layout_place_compact_key(keyboard, KEYBOARD_KEY_TAB, &x, 1.0f, 2.0f);
-	keyboard_layout_place_compact_key(keyboard, KEYBOARD_KEY_Q, &x, 1.0f, 1.0f);
-	keyboard_layout_place_compact_key(keyboard, KEYBOARD_KEY_W, &x, 1.0f, 1.0f);
-	keyboard_layout_place_compact_key(keyboard, KEYBOARD_KEY_E, &x, 1.0f, 1.0f);
-	keyboard_layout_place_compact_key(keyboard, KEYBOARD_KEY_R, &x, 1.0f, 1.0f);
-	x = 0.0f;
-	keyboard_layout_place_compact_key(keyboard, KEYBOARD_KEY_CAPS, &x, 2.0f, 2.0f);
-	keyboard_layout_place_compact_key(keyboard, KEYBOARD_KEY_A, &x, 2.0f, 1.0f);
-	keyboard_layout_place_compact_key(keyboard, KEYBOARD_KEY_S, &x, 2.0f, 1.0f);
-	keyboard_layout_place_compact_key(keyboard, KEYBOARD_KEY_D, &x, 2.0f, 1.0f);
-	keyboard_layout_place_compact_key(keyboard, KEYBOARD_KEY_F, &x, 2.0f, 1.0f);
-	x = 0.0f;
-	keyboard_layout_place_compact_key(keyboard, KEYBOARD_KEY_SHIFT, &x, 3.0f, 2.0f);
-	keyboard_layout_place_compact_key(keyboard, KEYBOARD_KEY_Z, &x, 3.0f, 1.0f);
-	keyboard_layout_place_compact_key(keyboard, KEYBOARD_KEY_X, &x, 3.0f, 1.0f);
-	keyboard_layout_place_compact_key(keyboard, KEYBOARD_KEY_C, &x, 3.0f, 1.0f);
-	keyboard_layout_place_compact_key(keyboard, KEYBOARD_KEY_V, &x, 3.0f, 1.0f);
-	keyboard_layout_place_compact_key(keyboard, KEYBOARD_KEY_B, &x, 3.0f, 1.0f);
-	x = 0.0f;
-	keyboard_layout_place_compact_key(keyboard, KEYBOARD_KEY_CTRL, &x, 4.0f, 1.0f);
-	keyboard_layout_place_compact_key(keyboard, KEYBOARD_KEY_SPACE, &x, 4.0f, 5.0f);
+	keyboard_layout_set_game(keyboard, 4);
 }
 
 void keyboard_layout_update(struct keyboard_overlay_gg_data *keyboard)

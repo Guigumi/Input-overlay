@@ -63,11 +63,11 @@ Após medir o comportamento do plugin, vamos decidir quais recursos valem o cust
 
 ## Lançamento 1.1.1
 
-- Distribuir Mouse e Teclado como pacote ZIP (sem instalador `.exe`) para evitar SmartScreen — o usuário descompacta em `%PROGRAMDATA%\obs-studio\plugins\mouse-overlay-gg\`.
-- Script `package.ps1` para gerar o ZIP (`release\Input_overlay_gg_v1.1.1.zip`) com DLL + assets.
+- Distribuir Mouse e Teclado como pacote ZIP (sem instalador `.exe`) para evitar SmartScreen — o usuário descompacta em `%PROGRAMDATA%\obs-studio\plugins\input-overlay\`.
+- Script `package.ps1` para gerar o ZIP (`release\Input-overlay_v1.1.1.zip`) com DLL + assets.
 - Script `install.ps1` para instalação manual como administrador (alternativa ao ZIP).
-- Manter o instalador `Input_overlay_gg_v1.1.1_Setup.exe` como opção clássica (via `installer.iss` + `build-release.ps1`).
-- Instalar a DLL direto em `%PROGRAMDATA%\obs-studio\plugins\mouse-overlay-gg\` e os assets/locales em `data\` dentro dela (padrão OBS 33).
+- Manter o instalador `Input-overlay_v1.1.1_Setup.exe` como opção clássica (via `installer.iss` + `build-release.ps1`).
+- Instalar a DLL direto em `%PROGRAMDATA%\obs-studio\plugins\input-overlay\` e os assets/locales em `data\` dentro dela (padrão OBS 33).
 - Registrar um desinstalador no Windows para remover somente os arquivos do plugin (apenas no instalador .exe).
 - Gerar o instalador com `build-release.ps1` a partir de um build `RelWithDebInfo` validado.
 - Atualizar README, versão do plugin, hash do instalador e notas da versão antes de publicar.
@@ -88,7 +88,7 @@ Após medir o comportamento do plugin, vamos decidir quais recursos valem o cust
 - `plugin-support.c.in`: `obs_log` não aloca mais heap por linha de log (buffer fixo de 256 bytes).
 - `keyboard-overlay.c`: removida a amostragem duplicada de captura em `video_render`.
 - API do OBS 33 adaptada: `gs_image_file_t` → `gs_image_file_ex_t` e funções correspondentes (`_ex_init`, `_ex_free`, `_ex_init_texture`).
-- Instalação Windows adaptada para OBS 33: DLL e assets vão direto em `%PROGRAMDATA%\obs-studio\plugins\mouse-overlay-gg\` (sem `bin\64bit`).
+- Instalação Windows adaptada para OBS 33: DLL e assets vão direto em `%PROGRAMDATA%\obs-studio\plugins\input-overlay\` (sem `bin\64bit`).
 - `install.ps1` para instalação manual sem instalador `.exe` (evita SmartScreen); validado neste dispositivo — fontes Mouse e Teclado carregam no OBS 33.
 - Versão do plugin: `1.1.1`.
 

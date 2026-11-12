@@ -1,4 +1,4 @@
-# Plano: Versão Linux do Input Overlay GG
+# Plano: Versão Linux do Input-overlay
 
 ## Objetivo
 

@@ -33,7 +33,7 @@ bool obs_module_load(void)
 		obs_log(LOG_WARNING, "Raw Input unavailable; game mode will not receive relative motion");
 	if (!keyboard_capture_initialize())
 		obs_log(LOG_WARNING, "Keyboard Raw Input unavailable; using GetAsyncKeyState fallback");
-	obs_register_source(&mouse_overlay_gg_source_info);
+	obs_register_source(&input_overlay_source_info);
 	obs_register_source(&keyboard_overlay_gg_source_info);
 	obs_log(LOG_INFO, "plugin loaded successfully (version %s)", PLUGIN_VERSION);
 	return true;

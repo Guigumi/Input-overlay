@@ -17,20 +17,20 @@ with this program. If not, see <https://www.gnu.org/licenses/>
 */
 
 #include "keyboard-capture.h"
+#include "raw-input-window.h"
 
 #include <windows.h>
 
 #include <stdint.h>
 #include <string.h>
 
-#define RAW_INPUT_WINDOW_CLASS L"MouseKeyboardRawInput"
 #define RAW_INPUT_RECONCILE_TIMER 1u
 #define RAW_INPUT_RECONCILE_MS 250u
 #define RAW_INPUT_OWNERSHIP_TIMER 2u
 #define RAW_INPUT_OWNERSHIP_MS 1000u
 #define RAW_INPUT_EVENT_TIMEOUT_MS 100u
 #define KEYBOARD_FALLBACK_POLL_MS 5u
-#define RAW_INPUT_DEVICE_MAX 32u
+#define RAW_INPUT_DEVICE_MAX 64u
 
 static int keyboard_key_virtual_key(enum keyboard_overlay_key key)
 {
@@ -276,70 +276,7 @@ static void sample_fallback(void)
 	reconcile_wasd_states();
 }
 
-static bool query_registered_raw_keyboard(RAWINPUTDEVICE *result, bool *found)
-{
-	*found = false;
-	UINT count = 0;
-	if (GetRegisteredRawInputDevices(NULL, &count, sizeof(RAWINPUTDEVICE)) != 0)
-		return false;
-	if (!count)
-		return true;
-
-	RAWINPUTDEVICE *devices = HeapAlloc(GetProcessHeap(), 0, count * sizeof(*devices));
-	if (!devices)
-		return false;
-	const UINT found_count = GetRegisteredRawInputDevices(devices, &count, sizeof(*devices));
-	const bool success = found_count != (UINT)-1;
-	if (success) {
-		for (UINT i = 0; i < found_count; i++) {
-			if (devices[i].usUsagePage == 0x01 && devices[i].usUsage == 0x06) {
-				*result = devices[i];
-				*found = true;
-				break;
-			}
-		}
-	}
-	HeapFree(GetProcessHeap(), 0, devices);
-	return success;
-}
-
-static void refresh_raw_input_registration(HWND window)
-{
-	RAWINPUTDEVICE existing_device;
-	bool existing_device_found;
-	if (!query_registered_raw_keyboard(&existing_device, &existing_device_found))
-		return;
-
-	if (existing_device_found) {
-		const bool owns_registration = existing_device.hwndTarget == window;
-		InterlockedExchange(&raw_input_registered, owns_registration);
-		if (!owns_registration && InterlockedExchange(&raw_input_available, 0)) {
-			AcquireSRWLockExclusive(&capture_lock);
-			memset(raw_keyboards, 0, sizeof(raw_keyboards));
-			ReleaseSRWLockExclusive(&capture_lock);
-			reconcile_wasd_states();
-		} else if (owns_registration)
-			InterlockedExchange(&raw_input_available, 1);
-		return;
-	}
-
-	RAWINPUTDEVICE device = {0};
-	device.usUsagePage = 0x01;
-	device.usUsage = 0x06;
-	device.dwFlags = RIDEV_INPUTSINK | RIDEV_DEVNOTIFY;
-	device.hwndTarget = window;
-	const bool registered = RegisterRawInputDevices(&device, 1, sizeof(device)) != FALSE;
-	InterlockedExchange(&raw_input_registered, registered);
-	InterlockedExchange(&raw_input_available, registered);
-	if (registered) {
-		AcquireSRWLockExclusive(&capture_lock);
-		memset(raw_keyboards, 0, sizeof(raw_keyboards));
-		ReleaseSRWLockExclusive(&capture_lock);
-		reconcile_wasd_states();
-	}
-}
-
-static LRESULT CALLBACK raw_input_window_proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
+static LRESULT CALLBACK keyboard_raw_input_proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	if (message == WM_INPUT) {
 		RAWINPUT input;
@@ -350,7 +287,7 @@ static LRESULT CALLBACK raw_input_window_proc(HWND window, UINT message, WPARAM 
 			InterlockedExchange64(&raw_input_last_event_time, (LONG64)GetTickCount64());
 			update_raw_key(input.header.hDevice, keyboard_normalize_raw_virtual_key(&input.data.keyboard), down);
 		}
-		return DefWindowProcW(window, message, wparam, lparam);
+		return 0;
 	}
 	if (message == WM_INPUT_DEVICE_CHANGE && wparam == GIDC_REMOVAL) {
 		AcquireSRWLockExclusive(&capture_lock);
@@ -364,105 +301,49 @@ static LRESULT CALLBACK raw_input_window_proc(HWND window, UINT message, WPARAM 
 		reconcile_wasd_states();
 		return 0;
 	}
-	if (message == WM_TIMER && wparam == RAW_INPUT_RECONCILE_TIMER) {
-		if (InterlockedCompareExchange(&raw_input_available, 0, 0))
-			reconcile_wasd_states();
-		return 0;
-	}
-	if (message == WM_TIMER && wparam == RAW_INPUT_OWNERSHIP_TIMER) {
-		refresh_raw_input_registration(window);
-		return 0;
-	}
-	if (message == WM_CLOSE) {
-		DestroyWindow(window);
-		return 0;
-	}
-	if (message == WM_DESTROY) {
-		PostQuitMessage(0);
-		return 0;
-	}
-	return DefWindowProcW(window, message, wparam, lparam);
+	return 0;
 }
 
 static DWORD WINAPI raw_input_thread_proc(void *param)
 {
 	(void)param;
 	const HINSTANCE instance = GetModuleHandleW(NULL);
-	WNDCLASSW window_class = {0};
-	window_class.lpfnWndProc = raw_input_window_proc;
-	window_class.hInstance = instance;
-	window_class.lpszClassName = RAW_INPUT_WINDOW_CLASS;
-	if (!RegisterClassW(&window_class)) {
-		SetEvent(raw_input_ready_event);
-		return 1;
-	}
 
-	const HWND window =
-		CreateWindowExW(0, RAW_INPUT_WINDOW_CLASS, L"", 0, 0, 0, 0, 0, HWND_MESSAGE, NULL, instance, NULL);
+	HWND window = raw_input_window_create_ex(keyboard_raw_input_proc, instance,
+						 L"MouseKeyboardRawInput",
+						 true, RAW_INPUT_RECONCILE_MS,
+						 true, RAW_INPUT_OWNERSHIP_MS,
+						 RAW_INPUT_RECONCILE_TIMER, RAW_INPUT_OWNERSHIP_TIMER);
 	InterlockedExchangePointer(&raw_input_window, window);
 	if (window) {
-		const UINT_PTR reconcile_timer =
-			SetTimer(window, RAW_INPUT_RECONCILE_TIMER, RAW_INPUT_RECONCILE_MS, NULL);
-		const UINT_PTR ownership_timer =
-			SetTimer(window, RAW_INPUT_OWNERSHIP_TIMER, RAW_INPUT_OWNERSHIP_MS, NULL);
-		if (reconcile_timer && ownership_timer) {
-			refresh_raw_input_registration(window);
-		} else {
-			if (reconcile_timer)
-				KillTimer(window, RAW_INPUT_RECONCILE_TIMER);
-			if (ownership_timer)
-				KillTimer(window, RAW_INPUT_OWNERSHIP_TIMER);
+		RAWINPUTDEVICE existing_device;
+		bool existing_device_found;
+		if (raw_input_window_query_registered(0x01, 0x06, &existing_device,
+						      &existing_device_found) &&
+		    !existing_device_found &&
+		    raw_input_window_register_device(window, 0x01, 0x06,
+						     RIDEV_INPUTSINK | RIDEV_DEVNOTIFY)) {
+			InterlockedExchange(&raw_input_registered, 1);
+			InterlockedExchange(&raw_input_available, 1);
 		}
 	}
 	SetEvent(raw_input_ready_event);
 
-	bool running = true;
-	while (running) {
-		uint64_t last_raw_event;
-		bool raw_event_stale;
-		const DWORD wait_result = MsgWaitForMultipleObjectsEx(0, NULL, KEYBOARD_FALLBACK_POLL_MS, QS_ALLINPUT,
-								      MWMO_INPUTAVAILABLE);
-		if (wait_result == WAIT_TIMEOUT) {
-			last_raw_event = (uint64_t)InterlockedCompareExchange64(&raw_input_last_event_time, 0, 0);
-			raw_event_stale = !last_raw_event ||
-					  GetTickCount64() - last_raw_event >= RAW_INPUT_EVENT_TIMEOUT_MS;
-			if (!InterlockedCompareExchange(&raw_input_available, 0, 0) || raw_event_stale)
-				reconcile_wasd_states();
-			continue;
-		}
-
-		MSG message;
-		while (PeekMessageW(&message, NULL, 0, 0, PM_REMOVE)) {
-			if (message.message == WM_QUIT) {
-				running = false;
-				break;
-			}
-			TranslateMessage(&message);
-			DispatchMessageW(&message);
-		}
-	}
+	raw_input_window_run(window, KEYBOARD_FALLBACK_POLL_MS);
 
 	RAWINPUTDEVICE current_device;
 	bool current_device_found;
 	if (InterlockedCompareExchange(&raw_input_registered, 0, 0) &&
-	    query_registered_raw_keyboard(&current_device, &current_device_found) && current_device_found &&
+	    raw_input_window_query_registered(0x01, 0x06, &current_device,
+					      &current_device_found) && current_device_found &&
 	    current_device.hwndTarget == window) {
-		RAWINPUTDEVICE remove_device = {0};
-		remove_device.usUsagePage = 0x01;
-		remove_device.usUsage = 0x06;
-		remove_device.dwFlags = RIDEV_REMOVE;
-		RegisterRawInputDevices(&remove_device, 1, sizeof(remove_device));
+		raw_input_window_unregister_device(0x01, 0x06);
 	}
 	InterlockedExchange(&raw_input_registered, 0);
-	if (window && IsWindow(window)) {
-		KillTimer(window, RAW_INPUT_RECONCILE_TIMER);
-		KillTimer(window, RAW_INPUT_OWNERSHIP_TIMER);
-		DestroyWindow(window);
-	}
+	raw_input_window_destroy(window);
 	InterlockedExchangePointer(&raw_input_window, NULL);
 	InterlockedExchange(&raw_input_available, 0);
 	reset_pressed_states();
-	UnregisterClassW(RAW_INPUT_WINDOW_CLASS, instance);
 	return 0;
 }
 

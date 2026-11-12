@@ -118,7 +118,7 @@ struct mouse_click_state {
 	struct mouse_click_event events[MOUSE_CLICK_EVENTS_CAPACITY];
 };
 
-struct mouse_overlay_gg_data {
+struct input_overlay_data {
 	obs_source_t *source;
 	struct mouse_overlay_resources resources;
 	struct mouse_cursor_state cursor;

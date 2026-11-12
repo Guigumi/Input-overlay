@@ -1,6 +1,6 @@
 # Especificação Técnica: Suporte a Linux Nativo e Flatpak
 
-**Projeto:** Input Overlay GG  
+**Projeto:** Input-overlay  
 **Data:** 2026-09-27  
 **Status:** Aprovado  
 **Alvo:** OBS Studio (Linux nativo e Flatpak)  
@@ -9,7 +9,7 @@
 
 ## 1. Contexto e Objetivo
 
-O [Input Overlay GG](https://github.com/Guigumi/obs-plugin-gg) é um plugin para OBS Studio que renderiza overlays dinâmicos de teclado e mouse diretamente como fontes de vídeo. Atualmente, a captura de eventos de hardware utiliza APIs exclusivas do Windows (Raw Input e Win32).
+O [Input-overlay](https://github.com/Guigumi/obs-plugin-gg) é um plugin para OBS Studio que renderiza overlays dinâmicos de teclado e mouse diretamente como fontes de vídeo. Atualmente, a captura de eventos de hardware utiliza APIs exclusivas do Windows (Raw Input e Win32).
 
 O objetivo desta especificação é definir a implementação da versão Linux (ambientes nativos e empacotamento Flatpak), mantendo compatibilidade total com o pipeline de renderização existente e preservando as garantias de desempenho e integridade de eventos (detecção sem perda de pressionamentos rápidos entre quadros de vídeo).
 

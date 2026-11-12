@@ -1,4 +1,4 @@
-# Input Overlay GG — Especificação
+# Input-overlay — Especificação
 
 Esta spec consolida os dois planos de desenvolvimento do plugin ([PLAN.md](../PLAN.md) e
 [PLAN-LINUX.md](../PLAN-LINUX.md)) em requisitos verificáveis. Cada requisito tem um identificador
@@ -56,7 +56,7 @@ Nem Mouse nem Teclado são filtros — são fontes, adicionadas como browser ou 
 
 | ID | Requisito | Bloqueante |
 |----|-----------|------------|
-| R15 | Instalador `Input_overlay_gg_v1.1.0_Setup.exe` gerado por `build-release.ps1` a partir de build `RelWithDebInfo` validado. | Sim |
+| R15 | Instalador `Input-overlay_v1.1.0_Setup.exe` gerado por `build-release.ps1` a partir de build `RelWithDebInfo` validado. | Sim |
 | R16 | DLL em `bin\64bit`, assets e locales nas estruturas usadas pelo OBS; desinstalador remove somente os arquivos do plugin. | Sim |
 | R17 | Instalação testada em pasta limpa: fontes Mouse e Teclado carregam no OBS. | Sim |
 | R18 | README, versão do plugin, hash do instalador e notas da versão atualizados antes de publicar. | Sim |
