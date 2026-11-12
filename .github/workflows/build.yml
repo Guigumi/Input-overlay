@@ -15,17 +15,28 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Install CMake
+        uses: lukka/get-cmake@v3
+
       - name: Install Inno Setup
         run: choco install innosetup
 
-      - name: Setup MSBuild
-        uses: microsoft/setup-msbuild@v2
+      - name: Configure CMake
+        run: cmake -S . -B build_x64 --preset windows-x64
 
-      - name: Build and create installer
+      - name: Build
+        run: cmake --build build_x64 --config RelWithDebInfo
+
+      - name: Run tests
+        run: ctest --test-dir build_x64 --config RelWithDebInfo --output-on-failure
+        env:
+          PATH: C:\Program Files\obs-studio\bin\64bit;${env:PATH}
+
+      - name: Create installer
         run: .\build-release.ps1
 
       - name: Upload Installer
         uses: actions/upload-artifact@v4
         with:
-          name: Input_Overlay_GG_Installer
+          name: Input-Overlay-Installer
           path: release/Input-overlay_*_Setup.exe
