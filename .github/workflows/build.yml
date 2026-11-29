@@ -22,15 +22,13 @@ jobs:
         run: choco install innosetup
 
       - name: Configure CMake
-        run: cmake -S . -B build_x64 --preset windows-x64
+        run: cmake -S . -B build_x64 --preset windows-x64 -DOBS_TEST_BIN_DIR="${{ github.workspace }}/.deps/bin/64bit"
 
       - name: Build
         run: cmake --build build_x64 --config RelWithDebInfo
 
       - name: Run tests
-        run: ctest --test-dir build_x64 --config RelWithDebInfo --output-on-failure
-        env:
-          PATH: C:\Program Files\obs-studio\bin\64bit;${env:PATH}
+        run: ctest --test-dir build_x64 -C RelWithDebInfo --output-on-failure
 
       - name: Create installer
         run: .\build-release.ps1
