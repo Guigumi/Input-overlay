@@ -21,8 +21,11 @@ jobs:
       - name: Install Inno Setup
         run: choco install innosetup
 
+      - name: Install OBS Studio
+        run: choco install obs-studio --yes
+
       - name: Configure CMake
-        run: cmake -S . -B build_x64 --preset windows-x64
+        run: cmake -S . -B build_x64 --preset windows-x64 -DCMAKE_PREFIX_PATH="C:/Program Files/obs-studio"
 
       - name: Build
         run: cmake --build build_x64 --config RelWithDebInfo
