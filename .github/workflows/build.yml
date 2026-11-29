@@ -18,6 +18,9 @@ jobs:
       - name: Install CMake
         uses: lukka/get-cmake@v4.5.1
 
+      - name: Setup MSVC environment
+        uses: ilammy/msvc-dev-cmd@v1
+
       - name: Install Inno Setup
         run: choco install innosetup
 
