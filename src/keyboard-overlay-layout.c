@@ -278,7 +278,8 @@ static void keyboard_layout_set_osu_standard(struct keyboard_overlay_gg_data *ke
 static void keyboard_layout_set_game(struct keyboard_overlay_gg_data *keyboard, int top_keys)
 {
 	float x = 0.0f;
-	for (enum keyboard_overlay_key key = KEYBOARD_KEY_1; key <= KEYBOARD_KEY_1 + (top_keys - 1); key++)
+	for (enum keyboard_overlay_key key = KEYBOARD_KEY_1;
+	     key <= (enum keyboard_overlay_key)(KEYBOARD_KEY_1 + (top_keys - 1)); key++)
 		keyboard_layout_place_compact_key(keyboard, key, &x, 0.0f, 1.0f);
 	x = 0.0f;
 	keyboard_layout_place_compact_key(keyboard, KEYBOARD_KEY_TAB, &x, 1.0f, 2.0f);

@@ -513,7 +513,7 @@ void keyboard_keys_tick(struct keyboard_overlay_gg_data *keyboard, float seconds
 		const enum keyboard_overlay_key capture_key = key->capture_key;
 		const bool new_press = keyboard->capture_snapshot_initialized &&
 				       (snapshot.press_sequences[capture_key] != key->press_sequence ||
-					snapshot.pressed[capture_key] && !key->pressed);
+					(snapshot.pressed[capture_key] && !key->pressed));
 		if (new_press) {
 			key->press_time_ns = now_ns;
 			key->color_level = 1.0f;

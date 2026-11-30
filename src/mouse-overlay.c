@@ -62,7 +62,8 @@ static void mouse_overlay_add_monitor_property(obs_properties_t *props)
 		char monitor_label[MOUSE_CAPTURE_MONITOR_NAME_MAX + 16];
 		if (!mouse_capture_get_monitor_name(i, monitor_name, sizeof(monitor_name)))
 			continue;
-		snprintf(monitor_label, sizeof(monitor_label), "%zu: %s", i + 1, monitor_name);
+		snprintf(monitor_label, sizeof(monitor_label), "%zu: %.*s", i + 1, (int)(sizeof(monitor_name) - 1),
+			 monitor_name);
 		obs_property_list_add_int(monitor, monitor_label, (long long)i);
 	}
 }
