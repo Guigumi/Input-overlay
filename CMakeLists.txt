@@ -57,13 +57,19 @@ if(WIN32)
     src/raw-input-window.c
     src/mouse-capture-win32.c
   )
-else()
-  # Linux/macOS: evdev capture lands in stage 2; stubs keep the plugin loadable.
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   set(PLUGIN_CAPTURE_SOURCES
+    src/evdev-core-linux.c
+    src/keyboard-evdev-map.c
     src/keyboard-capture-linux.c
     src/keyboard-capture-linux-state.c
     src/mouse-capture-linux.c
     src/mouse-capture-linux-state.c
+  )
+else()
+  set(PLUGIN_CAPTURE_SOURCES
+    src/keyboard-capture-stub.c
+    src/mouse-capture-stub.c
   )
 endif()
 
@@ -83,10 +89,6 @@ target_sources(
 )
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-  target_sources(${CMAKE_PROJECT_NAME} PRIVATE
-    src/evdev-core-linux.c
-    src/keyboard-evdev-map.c
-  )
   target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE Threads::Threads)
 endif()
 

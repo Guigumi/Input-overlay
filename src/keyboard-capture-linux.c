@@ -1,39 +1,45 @@
-/*
-  Mouse
- Copyright (C) 2026 GUI
-
- This program is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2 of the License, or
- (at your option) any later version.
-
- This program is distributed in the hope that it will be useful,
- but WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- GNU General Public License for more details.
-
- You should have received a copy of the GNU General Public License along
- with this program. If not, see <https://www.gnu.org/licenses/>
- */
-
 #include "keyboard-capture.h"
 
-#include <string.h>
+#include "evdev-core-linux.h"
+#include "keyboard-capture-linux-state.h"
 
-/* Stage 1 stub: evdev capture lands in stage 2, so every sample is empty. */
+#include <linux/input.h>
+#include <stddef.h>
+
+static bool capture_initialized;
+
+static void keyboard_capture_on_event(void *context, unsigned int device_slot, unsigned int type, unsigned int code,
+				      int value)
+{
+	(void)context;
+	if (type == EVDEV_CORE_EVENT_DEVICE_REMOVED) {
+		keyboard_capture_linux_state_remove_device(device_slot);
+		return;
+	}
+	if (type == EV_KEY && (value == 0 || value == 1))
+		keyboard_capture_linux_state_event(device_slot, code, value == 1);
+}
+
 bool keyboard_capture_initialize(void)
 {
-	return true;
+	if (capture_initialized)
+		return true;
+	keyboard_capture_linux_state_reset();
+	capture_initialized = evdev_core_subscribe(keyboard_capture_on_event, NULL, true, false);
+	return capture_initialized;
 }
 
 void keyboard_capture_shutdown(void)
 {
+	if (!capture_initialized)
+		return;
+	evdev_core_unsubscribe(keyboard_capture_on_event, NULL);
+	capture_initialized = false;
+	keyboard_capture_linux_state_reset();
 }
 
 void keyboard_capture_sample(enum keyboard_capture_layout layout, bool arrow_aliases,
 			     struct keyboard_capture_snapshot *snapshot)
 {
-	(void)layout;
-	(void)arrow_aliases;
-	memset(snapshot, 0, sizeof(*snapshot));
+	keyboard_capture_linux_state_snapshot(layout, arrow_aliases, snapshot);
 }

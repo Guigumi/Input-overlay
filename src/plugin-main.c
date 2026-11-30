@@ -29,10 +29,24 @@ OBS_MODULE_USE_DEFAULT_LOCALE(PLUGIN_NAME, "en-US")
 
 bool obs_module_load(void)
 {
-	if (!mouse_capture_initialize())
+	if (!mouse_capture_initialize()) {
+#if defined(__linux__)
+		obs_log(LOG_WARNING, "Mouse evdev capture unavailable; check read access to /dev/input/event*");
+#elif defined(_WIN32)
 		obs_log(LOG_WARNING, "Raw Input unavailable; game mode will not receive relative motion");
-	if (!keyboard_capture_initialize())
+#else
+		obs_log(LOG_WARNING, "Mouse capture is unavailable on this platform");
+#endif
+	}
+	if (!keyboard_capture_initialize()) {
+#if defined(__linux__)
+		obs_log(LOG_WARNING, "Keyboard evdev capture unavailable; check the input group or udev permissions");
+#elif defined(_WIN32)
 		obs_log(LOG_WARNING, "Keyboard Raw Input unavailable; using GetAsyncKeyState fallback");
+#else
+		obs_log(LOG_WARNING, "Keyboard capture is unavailable on this platform");
+#endif
+	}
 	obs_register_source(&input_overlay_source_info);
 	obs_register_source(&keyboard_overlay_gg_source_info);
 	obs_log(LOG_INFO, "plugin loaded successfully (version %s)", PLUGIN_VERSION);
