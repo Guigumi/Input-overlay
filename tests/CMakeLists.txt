@@ -61,4 +61,12 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   target_include_directories(test_linux_capture_state PRIVATE ${CMAKE_SOURCE_DIR}/src)
   target_link_libraries(test_linux_capture_state PRIVATE Threads::Threads)
   add_test(NAME test_linux_capture_state COMMAND test_linux_capture_state)
+
+  add_executable(test_evdev_core_linux
+    test_evdev_core_linux.c
+    ${CMAKE_SOURCE_DIR}/src/evdev-core-linux.c
+  )
+  target_include_directories(test_evdev_core_linux PRIVATE ${CMAKE_SOURCE_DIR}/src)
+  target_link_libraries(test_evdev_core_linux PRIVATE Threads::Threads)
+  add_test(NAME test_evdev_core_linux COMMAND test_evdev_core_linux)
 endif()

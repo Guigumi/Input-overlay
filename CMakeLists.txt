@@ -83,7 +83,10 @@ target_sources(
 )
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-  target_sources(${CMAKE_PROJECT_NAME} PRIVATE src/keyboard-evdev-map.c)
+  target_sources(${CMAKE_PROJECT_NAME} PRIVATE
+    src/evdev-core-linux.c
+    src/keyboard-evdev-map.c
+  )
   target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE Threads::Threads)
 endif()
 
