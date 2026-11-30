@@ -10,6 +10,7 @@
 #include <poll.h>
 #include <pthread.h>
 #include <stdint.h>
+#include <stdatomic.h>
 #include <stdlib.h>
 #include <sys/ioctl.h>
 #include <sys/eventfd.h>
@@ -39,6 +40,8 @@ static struct evdev_subscriber subscribers[EVDEV_SUBSCRIBER_MAX];
 static size_t subscriber_count;
 static pthread_t event_thread;
 static bool event_thread_started;
+/* The flag guarantees shutdown even if signaling the eventfd fails. */
+static atomic_bool stop_requested;
 static int stop_event_fd = -1;
 
 #define BITS_PER_LONG (sizeof(unsigned long) * 8u)
@@ -137,7 +140,7 @@ static void *evdev_event_thread(void *unused)
 {
 	(void)unused;
 	struct pollfd poll_fds[EVDEV_CORE_MAX_DEVICES + 1];
-	while (true) {
+	while (!atomic_load(&stop_requested)) {
 		poll_fds[0] = (struct pollfd){.fd = stop_event_fd, .events = POLLIN};
 		for (size_t i = 0; i < device_count; i++)
 			poll_fds[i + 1] = (struct pollfd){.fd = devices[i].fd, .events = POLLIN};
@@ -245,6 +248,7 @@ bool evdev_core_subscribe(evdev_event_callback callback, void *context, bool key
 	pthread_mutex_unlock(&subscriber_lock);
 
 	if (starting) {
+		atomic_store(&stop_requested, false);
 		stop_event_fd = eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC);
 		if (stop_event_fd < 0 || pthread_create(&event_thread, NULL, evdev_event_thread, NULL) != 0) {
 			pthread_mutex_lock(&subscriber_lock);
@@ -279,7 +283,11 @@ void evdev_core_unsubscribe(evdev_event_callback callback, void *context)
 
 	if (stopping) {
 		const uint64_t stop = 1;
-		(void)write(stop_event_fd, &stop, sizeof(stop));
+		atomic_store(&stop_requested, true);
+		ssize_t bytes;
+		do {
+			bytes = write(stop_event_fd, &stop, sizeof(stop));
+		} while (bytes < 0 && errno == EINTR);
 		pthread_join(event_thread, NULL);
 		event_thread_started = false;
 		close(stop_event_fd);
