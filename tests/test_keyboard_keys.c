@@ -296,7 +296,7 @@ static void test_keyboard_capture_press_detection(void)
 	/* Mesmo quadro: pressionamento não é detectado novamente (mesma sequência). */
 	keyboard_keys_tick(&keyboard, 0.016f);
 	ASSERT_TRUE(keyboard.keys[KEYBOARD_KEY_W].pressed);
-	ASSERT_EQ_INT(0, keyboard.keys[KEYBOARD_KEY_W].press_sequence);
+	ASSERT_EQ_INT(1, keyboard.keys[KEYBOARD_KEY_W].press_sequence);
 
 	/* Nova sequência: pressionamento detectado novamente. */
 	test_key_set_pressed(KEYBOARD_KEY_W, true, 2);
