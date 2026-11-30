@@ -25,6 +25,8 @@ endif()
 
 if(WIN32)
   target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE gdi32 user32)
+else()
+  target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE m)
 endif()
 
 if(ENABLE_FRONTEND_API)
