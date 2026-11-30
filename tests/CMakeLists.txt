@@ -16,7 +16,7 @@ function(add_obs_unit_test TEST_NAME)
   endif()
   add_test(NAME ${TEST_NAME} COMMAND ${TEST_NAME})
   if(WIN32)
-    set_tests_properties(${TEST_NAME} PROPERTIES ENVIRONMENT "PATH=${OBS_TEST_BIN_DIR}")
+    set_tests_properties(${TEST_NAME} PROPERTIES ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${OBS_TEST_BIN_DIR}")
   endif()
 endfunction()
 

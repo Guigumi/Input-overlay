@@ -28,7 +28,7 @@ jobs:
         run: cmake --build build_x64 --config RelWithDebInfo
 
       - name: Run tests
-        run: ctest --test-dir build_x64 -C RelWithDebInfo --output-on-failure
+        run: ctest --test-dir build_x64 -C RelWithDebInfo --output-on-failure --verbose --timeout 60
 
       - name: Create installer
         run: .\build-release.ps1
