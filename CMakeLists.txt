@@ -18,6 +18,10 @@ add_library(${CMAKE_PROJECT_NAME} MODULE)
 find_package(libobs REQUIRED)
 target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE OBS::libobs)
 
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  find_package(Threads REQUIRED)
+endif()
+
 if(ENABLE_TESTING)
   enable_testing()
   add_subdirectory(tests)
@@ -57,7 +61,9 @@ else()
   # Linux/macOS: evdev capture lands in stage 2; stubs keep the plugin loadable.
   set(PLUGIN_CAPTURE_SOURCES
     src/keyboard-capture-linux.c
+    src/keyboard-capture-linux-state.c
     src/mouse-capture-linux.c
+    src/mouse-capture-linux-state.c
   )
 endif()
 
@@ -78,6 +84,7 @@ target_sources(
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   target_sources(${CMAKE_PROJECT_NAME} PRIVATE src/keyboard-evdev-map.c)
+  target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE Threads::Threads)
 endif()
 
 set_target_properties_plugin(${CMAKE_PROJECT_NAME} PROPERTIES OUTPUT_NAME ${_name})
