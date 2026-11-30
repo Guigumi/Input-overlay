@@ -108,7 +108,11 @@ static void mouse_cursor_begin_game_mode(struct mouse_cursor_state *cursor, int 
 	cursor->visible = true;
 }
 
-static void mouse_cursor_tick_game(struct mouse_cursor_state *cursor, int monitor_index, bool mode_changed)
+/* Relative tracking used by game mode and by desktop mode on Wayland, where
+ * XWayland freezes the absolute pointer. Game mode wraps at the edges; desktop
+ * keeps the cursor inside the overlay so it stops at the border. */
+static void mouse_cursor_tick_relative(struct mouse_cursor_state *cursor, int monitor_index, bool mode_changed,
+				       bool wrap_edges)
 {
 	if (mode_changed || !cursor->relative_initialized)
 		mouse_cursor_begin_game_mode(cursor, monitor_index);
@@ -121,10 +125,16 @@ static void mouse_cursor_tick_game(struct mouse_cursor_state *cursor, int monito
 	cursor->relative_total_x = total_x;
 	cursor->relative_total_y = total_y;
 	cursor->wrapped = false;
-	cursor->x = mouse_cursor_wrap(cursor->x + (float)delta_x * cursor->game_sensitivity, MOUSE_OVERLAY_WIDTH,
-				      &cursor->wrapped);
-	cursor->y = mouse_cursor_wrap(cursor->y + (float)delta_y * cursor->game_sensitivity, MOUSE_OVERLAY_HEIGHT,
-				      &cursor->wrapped);
+	if (wrap_edges) {
+		cursor->x = mouse_cursor_wrap(cursor->x + (float)delta_x * cursor->game_sensitivity,
+					      MOUSE_OVERLAY_WIDTH, &cursor->wrapped);
+		cursor->y = mouse_cursor_wrap(cursor->y + (float)delta_y * cursor->game_sensitivity,
+					      MOUSE_OVERLAY_HEIGHT, &cursor->wrapped);
+	} else {
+		const float half = cursor->size / 2.0f;
+		cursor->x = mouse_clampf(cursor->x + (float)delta_x, half, MOUSE_OVERLAY_WIDTH - half);
+		cursor->y = mouse_clampf(cursor->y + (float)delta_y, half, MOUSE_OVERLAY_HEIGHT - half);
+	}
 	cursor->visible = true;
 }
 
@@ -137,20 +147,19 @@ bool mouse_cursor_tick(struct mouse_cursor_state *cursor)
 	const bool absolute_available = mouse_capture_absolute_available();
 	int active_mode;
 	if (cursor->configured_mode == MOUSE_CURSOR_MODE_AUTOMATIC)
-		active_mode = relative_available && (mouse_capture_detect_game_mode() || !absolute_available)
-				      ? MOUSE_CURSOR_MODE_GAME
-				      : MOUSE_CURSOR_MODE_DESKTOP;
+		active_mode = relative_available && mouse_capture_detect_game_mode() ? MOUSE_CURSOR_MODE_GAME
+										    : MOUSE_CURSOR_MODE_DESKTOP;
 	else
 		active_mode = cursor->configured_mode;
 	if (active_mode == MOUSE_CURSOR_MODE_GAME && !relative_available)
 		active_mode = MOUSE_CURSOR_MODE_DESKTOP;
-	else if (active_mode == MOUSE_CURSOR_MODE_DESKTOP && !absolute_available && relative_available)
-		active_mode = MOUSE_CURSOR_MODE_GAME;
+	const bool relative_desktop = active_mode == MOUSE_CURSOR_MODE_DESKTOP && !absolute_available && relative_available;
 	const bool mode_changed = cursor->tracking_initialized && cursor->active_mode != active_mode;
 	const bool monitor_changed = cursor->tracking_initialized && cursor->active_monitor_index != monitor_index;
 
-	if (active_mode == MOUSE_CURSOR_MODE_GAME) {
-		mouse_cursor_tick_game(cursor, monitor_index, mode_changed);
+	if (active_mode == MOUSE_CURSOR_MODE_GAME || relative_desktop) {
+		mouse_cursor_tick_relative(cursor, monitor_index, mode_changed,
+					   active_mode == MOUSE_CURSOR_MODE_GAME);
 	} else {
 		float normalized_x;
 		float normalized_y;

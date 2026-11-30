@@ -38,20 +38,41 @@ void test_key_set_pressed(enum keyboard_overlay_key key, bool pressed, long sequ
 	test_key_press_sequence[key] = sequence;
 }
 
+static bool test_relative_available;
+static bool test_absolute_available = true;
+static int64_t test_relative_total_x;
+static int64_t test_relative_total_y;
+
+void test_mouse_set_relative_available(bool available)
+{
+	test_relative_available = available;
+}
+
+void test_mouse_set_absolute_available(bool available)
+{
+	test_absolute_available = available;
+}
+
+void test_mouse_set_relative_totals(int64_t x, int64_t y)
+{
+	test_relative_total_x = x;
+	test_relative_total_y = y;
+}
+
 void mouse_capture_get_relative_totals(int64_t *x, int64_t *y)
 {
-	*x = 0;
-	*y = 0;
+	*x = test_relative_total_x;
+	*y = test_relative_total_y;
 }
 
 bool mouse_capture_relative_available(void)
 {
-	return false;
+	return test_relative_available;
 }
 
 bool mouse_capture_absolute_available(void)
 {
-	return true;
+	return test_absolute_available;
 }
 
 bool mouse_capture_detect_game_mode(void)

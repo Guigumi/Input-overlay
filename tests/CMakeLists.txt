@@ -43,6 +43,11 @@ add_obs_unit_test(test_mouse_click
   ${CMAKE_SOURCE_DIR}/src/mouse-overlay-cursor.c
   ${TEST_SUPPORT_SOURCES}
 )
+add_obs_unit_test(test_mouse_cursor
+  test_mouse_cursor.c
+  ${CMAKE_SOURCE_DIR}/src/mouse-overlay-cursor.c
+  ${TEST_SUPPORT_SOURCES}
+)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   add_executable(test_keyboard_evdev_map
