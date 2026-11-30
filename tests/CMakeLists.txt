@@ -43,3 +43,12 @@ add_obs_unit_test(test_mouse_click
   ${CMAKE_SOURCE_DIR}/src/mouse-overlay-cursor.c
   ${TEST_SUPPORT_SOURCES}
 )
+
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  add_executable(test_keyboard_evdev_map
+    test_keyboard_evdev_map.c
+    ${CMAKE_SOURCE_DIR}/src/keyboard-evdev-map.c
+  )
+  target_include_directories(test_keyboard_evdev_map PRIVATE ${CMAKE_SOURCE_DIR}/src)
+  add_test(NAME test_keyboard_evdev_map COMMAND test_keyboard_evdev_map)
+endif()

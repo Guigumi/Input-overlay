@@ -76,4 +76,8 @@ target_sources(
            ${PLUGIN_CAPTURE_SOURCES}
 )
 
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  target_sources(${CMAKE_PROJECT_NAME} PRIVATE src/keyboard-evdev-map.c)
+endif()
+
 set_target_properties_plugin(${CMAKE_PROJECT_NAME} PROPERTIES OUTPUT_NAME ${_name})
