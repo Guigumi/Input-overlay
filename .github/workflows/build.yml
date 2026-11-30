@@ -22,7 +22,7 @@ on:
 
 jobs:
   build:
-    runs-on: windows-latest
+    runs-on: windows-2025
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -64,24 +64,32 @@ jobs:
           path: release/Input-overlay_*_Setup.exe
 
   build-linux:
-    # ubuntu-24.04 is pinned because ppa:obsproject/obs-studio only publishes
-    # LTS releases; the PPA provides the latest libobs (33.x) for the build.
-    runs-on: ubuntu-24.04
+    # No Linux package ships libobs 33 headers (the OBS PPA only publishes the
+    # closed binary), so libobs 33.0.1 is built from source, matching the
+    # Windows .deps. ubuntu-26.04 provides the newest toolchain and ffmpeg.
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
 
-      - name: Install latest OBS development packages
+      - name: Install build dependencies
         run: |
-          sudo add-apt-repository -y ppa:obsproject/obs-studio
           sudo apt-get update
-          sudo apt-get install -y libobs-dev ninja-build ccache
+          sudo apt-get build-dep -y obs-studio
+          sudo apt-get install -y ninja-build ccache git
+
+      - name: Build libobs 33.0.1 from source
+        run: |
+          git clone --depth 1 --branch v33.0.1 https://github.com/obsproject/obs-studio.git /tmp/obs-studio
+          cmake -S /tmp/obs-studio -B /tmp/obs-build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DENABLE_UI=OFF -DENABLE_BROWSER=OFF -DENABLE_WAYLAND=OFF -DENABLE_PIPEWIRE=OFF -DENABLE_WEBRTC=OFF
+          cmake --build /tmp/obs-build --target libobs -j "$(nproc)"
 
       - name: Configure CMake
-        run: cmake -S . -B build_x86_64 --preset ubuntu-ci-x86_64
+        run: cmake -S . -B build_x86_64 --preset ubuntu-ci-x86_64 -Dlibobs_DIR=/tmp/obs-build/libobs
 
       - name: Build
         run: cmake --build build_x86_64
 
       - name: Run tests
-        run: ctest --test-dir build_x86_64 --output-on-failure --verbose --timeout 60
+        run: LD_LIBRARY_PATH=/tmp/obs-build/libobs ctest --test-dir build_x86_64 --output-on-failure --verbose --timeout 60
