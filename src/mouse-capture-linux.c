@@ -1,6 +1,7 @@
 #include "mouse-capture.h"
 
 #include "evdev-core-linux.h"
+#include "mouse-capture-linux-x11.h"
 #include "mouse-capture-linux-state.h"
 
 #include <linux/input-event-codes.h>
@@ -37,33 +38,28 @@ bool mouse_capture_initialize(void)
 
 void mouse_capture_shutdown(void)
 {
-	if (!capture_initialized)
-		return;
-	evdev_core_unsubscribe(mouse_capture_on_event, NULL);
-	capture_initialized = false;
-	mouse_capture_linux_state_reset();
-	atomic_store(&relative_input_seen, false);
+	if (capture_initialized) {
+		evdev_core_unsubscribe(mouse_capture_on_event, NULL);
+		capture_initialized = false;
+		mouse_capture_linux_state_reset();
+		atomic_store(&relative_input_seen, false);
+	}
+	mouse_capture_linux_x11_shutdown();
 }
 
 size_t mouse_capture_get_monitor_count(void)
 {
-	return 1;
+	return mouse_capture_linux_x11_get_monitor_count();
 }
 
 bool mouse_capture_get_monitor_name(size_t index, char *name, size_t name_size)
 {
-	if (index != 0 || !name || name_size == 0)
-		return false;
-	snprintf(name, name_size, "Display");
-	return true;
+	return mouse_capture_linux_x11_get_monitor_name(index, name, name_size);
 }
 
 bool mouse_capture_sample_position(int monitor_index, float *x, float *y)
 {
-	(void)monitor_index;
-	(void)x;
-	(void)y;
-	return false;
+	return mouse_capture_linux_x11_sample_position(monitor_index, x, y);
 }
 
 void mouse_capture_get_relative_totals(int64_t *x, int64_t *y)
@@ -78,7 +74,7 @@ bool mouse_capture_relative_available(void)
 
 bool mouse_capture_detect_game_mode(void)
 {
-	return false;
+	return mouse_capture_linux_x11_detect_game_mode();
 }
 
 void mouse_capture_get_button_sequences(long *left, long *right)

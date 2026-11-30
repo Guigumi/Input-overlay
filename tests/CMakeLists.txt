@@ -76,9 +76,18 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     ${CMAKE_SOURCE_DIR}/src/keyboard-capture-linux-state.c
     ${CMAKE_SOURCE_DIR}/src/keyboard-evdev-map.c
     ${CMAKE_SOURCE_DIR}/src/mouse-capture-linux.c
+    ${CMAKE_SOURCE_DIR}/src/mouse-capture-linux-x11.c
     ${CMAKE_SOURCE_DIR}/src/mouse-capture-linux-state.c
   )
   target_include_directories(test_linux_capture_integration PRIVATE ${CMAKE_SOURCE_DIR}/src)
-  target_link_libraries(test_linux_capture_integration PRIVATE Threads::Threads)
+  target_link_libraries(test_linux_capture_integration PRIVATE Threads::Threads PkgConfig::XCB)
   add_test(NAME test_linux_capture_integration COMMAND test_linux_capture_integration)
+
+  add_executable(test_mouse_capture_linux_x11
+    test_mouse_capture_linux_x11.c
+    ${CMAKE_SOURCE_DIR}/src/mouse-capture-linux-x11.c
+  )
+  target_include_directories(test_mouse_capture_linux_x11 PRIVATE ${CMAKE_SOURCE_DIR}/src)
+  target_link_libraries(test_mouse_capture_linux_x11 PRIVATE Threads::Threads PkgConfig::XCB)
+  add_test(NAME test_mouse_capture_linux_x11 COMMAND test_mouse_capture_linux_x11)
 endif()

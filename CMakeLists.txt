@@ -20,6 +20,8 @@ target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE OBS::libobs)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   find_package(Threads REQUIRED)
+  find_package(PkgConfig REQUIRED)
+  pkg_check_modules(XCB REQUIRED IMPORTED_TARGET xcb xcb-randr)
 endif()
 
 if(ENABLE_TESTING)
@@ -64,6 +66,7 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     src/keyboard-capture-linux.c
     src/keyboard-capture-linux-state.c
     src/mouse-capture-linux.c
+    src/mouse-capture-linux-x11.c
     src/mouse-capture-linux-state.c
   )
 else()
@@ -89,7 +92,7 @@ target_sources(
 )
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-  target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE Threads::Threads)
+  target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE Threads::Threads PkgConfig::XCB)
 endif()
 
 set_target_properties_plugin(${CMAKE_PROJECT_NAME} PROPERTIES OUTPUT_NAME ${_name})

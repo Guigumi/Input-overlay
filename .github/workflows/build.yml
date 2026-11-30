@@ -78,7 +78,7 @@ jobs:
           sudo sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/ubuntu.sources
           sudo apt-get update
           sudo apt-get build-dep -y obs-studio
-          sudo apt-get install -y ninja-build ccache git libsimde-dev
+          sudo apt-get install -y ninja-build ccache git libsimde-dev libxcb1-dev libxcb-randr0-dev pkg-config
 
       - name: Build libobs 33.0.1 from source
         run: |

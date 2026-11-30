@@ -115,7 +115,7 @@ static bool enumerate_devices(void)
 static bool has_requested_device(bool keyboard, bool mouse)
 {
 	for (size_t i = 0; i < device_count; i++) {
-		if ((keyboard && devices[i].keyboard) || (mouse && devices[i].mouse))
+		if (devices[i].fd >= 0 && ((keyboard && devices[i].keyboard) || (mouse && devices[i].mouse)))
 			return true;
 	}
 	return false;
@@ -158,6 +158,8 @@ static void *evdev_event_thread(void *unused)
 					       device->mouse);
 				close(device->fd);
 				device->fd = -1;
+				device->keyboard = false;
+				device->mouse = false;
 				continue;
 			}
 			if (!(poll_fds[i + 1].revents & POLLIN))
@@ -174,6 +176,8 @@ static void *evdev_event_thread(void *unused)
 						       device->keyboard, device->mouse);
 					close(device->fd);
 					device->fd = -1;
+					device->keyboard = false;
+					device->mouse = false;
 					break;
 				}
 				const size_t event_count = (size_t)bytes / sizeof(events[0]);
