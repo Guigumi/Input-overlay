@@ -7,7 +7,9 @@
 #include <graphics/vec4.h>
 #include <util/platform.h>
 
+#ifdef _WIN32
 #include <windows.h>
+#endif
 
 #include <math.h>
 #include <string.h>
@@ -22,6 +24,7 @@
 #define KEY_LABEL_SUPERSAMPLE_MAX 8u
 #define KEY_LABEL_TEXTURE_MAX 512u
 
+#ifdef _WIN32
 static gs_texture_t *keyboard_resources_create_label_texture(const char *text, obs_data_t *font, float key_width,
 									float key_height, float spacing, bool font_auto_size)
 {
@@ -142,6 +145,31 @@ static gs_texture_t *keyboard_resources_create_label_texture(const char *text, o
 	bfree(wide_face);
 	return texture;
 }
+#else
+/* Non-Windows builds have no GDI text rendering yet (stage 2+). Return a
+ * transparent texture so the key body still draws and the label cache stays
+ * valid instead of logging a warning on every update. */
+static gs_texture_t *keyboard_resources_create_label_texture(const char *text, obs_data_t *font, float key_width,
+									float key_height, float spacing, bool font_auto_size)
+{
+	(void)text;
+	(void)font;
+	(void)spacing;
+	(void)font_auto_size;
+	if (key_width <= 0.0f || key_height <= 0.0f)
+		return NULL;
+	const uint32_t width = (uint32_t)ceilf(key_width);
+	const uint32_t height = (uint32_t)ceilf(key_height);
+	uint8_t *pixels = bzalloc((size_t)width * height * 4u);
+	const uint8_t *levels[] = {pixels};
+	gs_texture_t *texture = NULL;
+	obs_enter_graphics();
+	texture = gs_texture_create(width, height, GS_BGRA, 1, levels, 0);
+	obs_leave_graphics();
+	bfree(pixels);
+	return texture;
+}
+#endif
 
 static uint64_t keyboard_resources_hash_bytes(uint64_t hash, const void *data, size_t size)
 {

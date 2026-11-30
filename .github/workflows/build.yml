@@ -22,7 +22,7 @@ on:
 
 jobs:
   build:
-    runs-on: windows-2022
+    runs-on: windows-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -62,3 +62,26 @@ jobs:
         with:
           name: Input-Overlay-Installer
           path: release/Input-overlay_*_Setup.exe
+
+  build-linux:
+    # ubuntu-24.04 is pinned because ppa:obsproject/obs-studio only publishes
+    # LTS releases; the PPA provides the latest libobs (33.x) for the build.
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Install latest OBS development packages
+        run: |
+          sudo add-apt-repository -y ppa:obsproject/obs-studio
+          sudo apt-get update
+          sudo apt-get install -y libobs-dev ninja-build ccache
+
+      - name: Configure CMake
+        run: cmake -S . -B build_x86_64 --preset ubuntu-ci-x86_64
+
+      - name: Build
+        run: cmake --build build_x86_64
+
+      - name: Run tests
+        run: ctest --test-dir build_x86_64 --output-on-failure --verbose --timeout 60

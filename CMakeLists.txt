@@ -45,6 +45,20 @@ if(ENABLE_QT)
   )
 endif()
 
+if(WIN32)
+  set(PLUGIN_CAPTURE_SOURCES
+    src/keyboard-capture-win32.c
+    src/raw-input-window.c
+    src/mouse-capture-win32.c
+  )
+else()
+  # Linux/macOS: evdev capture lands in stage 2; stubs keep the plugin loadable.
+  set(PLUGIN_CAPTURE_SOURCES
+    src/keyboard-capture-linux.c
+    src/mouse-capture-linux.c
+  )
+endif()
+
 target_sources(
   ${CMAKE_PROJECT_NAME}
   PRIVATE src/plugin-main.c
@@ -52,14 +66,12 @@ target_sources(
            src/keyboard-overlay-layout.c
            src/keyboard-overlay-keys.c
            src/keyboard-overlay-resources.c
-           src/keyboard-capture-win32.c
-           src/raw-input-window.c
            src/mouse-overlay.c
            src/mouse-overlay-cursor.c
            src/mouse-overlay-trail.c
            src/mouse-overlay-click.c
            src/mouse-overlay-resources.c
-           src/mouse-capture-win32.c
+           ${PLUGIN_CAPTURE_SOURCES}
 )
 
 set_target_properties_plugin(${CMAKE_PROJECT_NAME} PROPERTIES OUTPUT_NAME ${_name})
