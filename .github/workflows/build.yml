@@ -1,8 +1,20 @@
 name: Build Release
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   workflow_dispatch:
   push:
+    branches:
+      - main
+    paths-ignore:
+      - '**.md'
+  pull_request:
     branches:
       - main
     paths-ignore:
@@ -13,7 +25,7 @@ jobs:
     runs-on: windows-2022
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Install CMake
         uses: lukka/get-cmake@v4.5.1
@@ -34,11 +46,19 @@ jobs:
           $env:PATH = "$($obsDeps.FullName)\bin;$env:PATH"
           ctest --test-dir build_x64 -C RelWithDebInfo --output-on-failure --verbose --timeout 60
 
+      - name: Upload test logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: test-logs
+          path: build_x64/Testing/
+          retention-days: 7
+
       - name: Create installer
         run: .\build-release.ps1
 
       - name: Upload Installer
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: Input-Overlay-Installer
           path: release/Input-overlay_*_Setup.exe
