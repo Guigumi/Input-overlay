@@ -22,7 +22,8 @@ on:
 
 jobs:
   build:
-    runs-on: windows-2025
+    # windows-2025/latest images no longer ship VS 2022, which the preset needs.
+    runs-on: windows-2022
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -74,6 +75,7 @@ jobs:
 
       - name: Install build dependencies
         run: |
+          sudo sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/ubuntu.sources
           sudo apt-get update
           sudo apt-get build-dep -y obs-studio
           sudo apt-get install -y ninja-build ccache git
