@@ -20,7 +20,7 @@ This stage does not implement device hotplug, Wayland portals, libinput, Flatpak
 
 ### evdev event source
 
-Add a small Linux-only evdev core that enumerates `/dev/input/event*`, opens devices non-blocking, identifies keyboard and mouse capabilities with evdev ioctls, and polls the open descriptors from one dedicated thread. It dispatches key and mouse events to the existing platform-specific capture modules. Device nodes that cannot be opened are skipped; if no usable devices are available, capture initialization returns false and reports a clear permission/device diagnostic. As on Windows, `obs_module_load` still registers the sources and succeeds; capture unavailability must not prevent OBS from loading the plugin.
+Add a small Linux-only evdev core that enumerates `/dev/input/event*`, opens devices non-blocking, identifies keyboard and mouse capabilities with evdev ioctls, and polls the open descriptors from one dedicated thread. Keyboard and mouse capture subscribe independently; the first subscription starts the core and the last unsubscribe stops it. The core dispatches events only to subscribers that requested the matching device capability. Device nodes that cannot be opened are skipped; if a capture module finds no usable relevant device, its initializer returns false and reports a clear permission/device diagnostic. As on Windows, `obs_module_load` still registers the sources and succeeds; capture unavailability must not prevent the plugin from loading.
 
 Use Linux evdev directly rather than adding libevdev/libinput. The kernel evdev ABI provides the required event and capability interfaces, so this avoids an extra runtime/build dependency. Keep device enumeration and polling bounded and shut the thread down cleanly before closing descriptors.
 
@@ -47,7 +47,7 @@ Under X11, use XCB and the RandR extension for monitor enumeration/names and cur
 ## Failure handling and permissions
 
 - Treat missing or inaccessible evdev nodes as non-fatal per-device errors.
-- If initialization finds no readable keyboard or mouse devices, emit an OBS log message explaining the `input` group/udev permission requirement, return false from the capture initializer, and let `obs_module_load` continue registering the sources.
+- If a capture initializer finds no readable relevant devices, emit an OBS log message explaining the `input` group/udev permission requirement, return false from that capture initializer, and let `obs_module_load` continue registering the sources.
 - X11 connection and RandR/EWMH failures only disable the relevant monitor/position/game-mode capability.
 - Shutdown must stop and join the polling thread before closing file descriptors.
 
