@@ -7,8 +7,9 @@ funcionalidades atuais: overlay de mouse (cursor, trilha, cliques) e overlay de 
 
 ## Decisões já tomadas
 
-- **Captura de input:** evdev (`/dev/input/event*`) via libevdev/libinput — funciona em X11 **e** Wayland.
-  Requer o usuário no grupo `input` ou uma udev rule (documentar no README/wiki).
+- **Captura de input:** ABI evdev do kernel (`/dev/input/event*`), sem dependência de libevdev/libinput.
+  Requer permissão de leitura via grupo `input` ou regra udev administrada pelo sistema.
+- **Posição e game mode:** XCB/RandR/EWMH em X11; indisponíveis em Wayland puro nesta etapa.
 - **Distribuição:** pacote **Flatpak** (além do build manual).
 
 ## O que reaproveitamos sem mudança
@@ -21,32 +22,27 @@ funcionalidades atuais: overlay de mouse (cursor, trilha, cliques) e overlay de 
 
 ### 1. Build Linux básico (sem captura)
 
-- [ ] Criar stubs `keyboard-capture-linux.c` e `mouse-capture-linux.c` implementando as interfaces com respostas vazias.
-- [ ] Ajustar `CMakeLists.txt` para selecionar arquivos por plataforma (`-win32` vs `-linux`).
-- [ ] Revisar `cmake/linux/defaults.cmake` e `compilerconfig.cmake` (já vêm do plugin template).
-- [ ] Compilar contra o `libobs` do sistema e carregar o plugin no OBS — validar que os overlays abrem, mesmo sem input.
-- [ ] Rodar a suíte de testes existente no Linux (os stubs de teste devem compilar direto).
+- [x] Criar a base de captura Linux e preservar stubs portáveis para plataformas sem backend.
+- [x] Ajustar `CMakeLists.txt` para selecionar arquivos por plataforma (`-win32`, Linux evdev, stubs portáveis).
+- [x] Revisar `cmake/linux/defaults.cmake` e `compilerconfig.cmake` (vieram do plugin template).
+- [ ] Carregar o plugin no OBS Linux e validar visualmente os overlays.
+- [ ] Rodar a suíte completa de testes OBS-backed no Linux via CI.
 
 ### 2. Captura evdev (núcleo do trabalho)
 
 Implementar `keyboard-capture-linux.c` e `mouse-capture-linux.c`:
 
-- [ ] Enumerar dispositivos em `/dev/input/event*` com libevdev, filtrando teclados e mouses (`EV_KEY`, `BTN_*`).
-- [ ] Thread dedicada lendo eventos com `poll()`/`epoll()`, análoga à thread Raw Input do Windows.
-- [ ] Tabela de mapeamento: **EV code → `enum keyboard_overlay_key`** (a maioria dos KEY_* do Linux mapeia 1:1
-      para os códigos já usados no enum).
-- [ ] Estado compartilhado com press sequences monotônicas, preservando a semântica: um press completo entre
-      ticks não pode ser perdido (igual ao Raw Input no Windows).
-- [ ] Botões do mouse: `BTN_LEFT`/`BTN_RIGHT` → sequências de clique + estado `*_down`.
-- [ ] Posição do cursor:
-  - **Posição absoluta normalizada por monitor:** obter geometria dos monitores via XCB/RandR (sessões X11);
-    em Wayland puro, consultar via portal (`org.freedesktop.portal`) ou fallback: virtual desktop completo.
-  - Como alternativa mais simples na v1: rastrear posição acumulando movimentos relativos (`EV_REL`) — pode
-    dar drift; documentar a limitação ou preferir posição real do compositor quando disponível.
-- [ ] Movimento relativo: `EV_REL` / `REL_X`, `REL_Y` → `mouse_capture_get_relative_totals()`.
-- [ ] Game mode (`mouse_capture_detect_game_mode`): versão Linux simplificada — detectar janela fullscreen
-      via XCB/EWMH (`_NET_WM_STATE_FULLSCREEN`) em X11; em Wayland, retornar "indisponível" inicialmente.
-- [ ] Permissões: detectar falta de acesso a `/dev/input` e logar mensagem clara (grupo `input`/udev rule).
+- [x] Enumerar dispositivos em `/dev/input/event*` com ioctls evdev, filtrando capacidades de teclado e mouse.
+- [x] Thread dedicada lendo eventos com `poll()`, análoga à thread Raw Input do Windows.
+- [x] Tabela de mapeamento: **EV code → `enum keyboard_overlay_key`** (a maioria dos KEY_* do Linux mapeia 1:1
+       para os códigos já usados no enum).
+- [x] Estado compartilhado com press sequences monotônicas, preservando a semântica: um press completo entre
+       ticks não pode ser perdido (igual ao Raw Input no Windows).
+- [x] Botões do mouse: `BTN_LEFT`/`BTN_RIGHT` → sequências de clique + estado `*_down`.
+- [x] Posição absoluta normalizada por monitor via XCB/RandR em X11; Wayland puro retorna indisponível (portal fora do escopo).
+- [x] Movimento relativo: `EV_REL` / `REL_X`, `REL_Y` → `mouse_capture_get_relative_totals()`.
+- [x] Game mode (`mouse_capture_detect_game_mode`): verificar `_NET_WM_STATE_FULLSCREEN` via XCB/EWMH em X11; sem X11, retorna indisponível.
+- [x] Quando não há dispositivos legíveis, o OBS registra aviso com orientação sobre grupo `input`/permissões udev e continua carregando.
 
 ### 3. Propriedades e UI
 
@@ -65,8 +61,8 @@ Implementar `keyboard-capture-linux.c` e `mouse-capture-linux.c`:
 
 ### 5. CI e qualidade
 
-- [ ] Job Linux no `.github/workflows/build.yml`: compilação + testes unitários no Ubuntu.
-- [ ] Estender os testes atuais para cobrir a tabela de mapeamento EV code → enum (usando os stubs).
+- [x] Job Linux no `.github/workflows/build.yml`: compilação + testes unitários no Ubuntu.
+- [x] Adicionar testes sem hardware para mapeamento EV code → enum, agregação de estados e APIs X11 indisponíveis.
 - [ ] clang-format/gersemi já configurados — garantir conformidade nos arquivos novos.
 
 ### 6. Validação manual e release

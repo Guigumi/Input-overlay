@@ -24,6 +24,16 @@ Add-MpPreference -ExclusionPath "C:\caminho\para\build_x64\tests\RelWithDebInfo"
 **Causa:** Raw Input não disponível ou dispositivo não reconhecido.
 **Solução:** O plugin usa `GetAsyncKeyState` como fallback automaticamente. Verificar logs do OBS para avisos de captura.
 
+## Captura de teclado ou mouse indisponível no Linux
+
+**Causa:** O usuário do OBS não tem permissão de leitura para os dispositivos `/dev/input/event*`.
+**Solução:** Verificar os avisos do OBS e configurar acesso local pelo grupo `input` ou por uma regra udev administrada pelo sistema. Reconectar a sessão após mudar de grupo. Não aplicar `chmod 666` permanente aos dispositivos.
+
+## Posição do cursor indisponível no Wayland
+
+**Causa:** Wayland não oferece posição global do cursor por XCB/RandR quando não há um servidor X11 acessível.
+**Solução:** A captura evdev de teclas, botões e movimento relativo continua disponível; posição global, monitores e game mode ficam indisponíveis nesta versão em Wayland puro.
+
 ## Teclas presas após troca de layout
 
 **Causa:** Estado de captura não reiniciado corretamente.
