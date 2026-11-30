@@ -10,6 +10,7 @@ static int g_tests_failed;
 #define RUN_TEST(test_func)                                                                          \
 	do {                                                                                               \
 		printf("Executando %s...", #test_func);                                                       \
+		fflush(stdout);                                                                                \
 		g_tests_run++;                                                                                  \
 		const int failed_before = g_tests_failed;                                                      \
 		test_func();                                                                                    \
@@ -17,6 +18,7 @@ static int g_tests_failed;
 			printf(" [PASS]\n");                                                                       \
 		else                                                                                            \
 			printf(" [FAIL]\n");                                                                       \
+		fflush(stdout);                                                                                \
 	} while (0)
 
 #define ASSERT_TRUE(condition)                                                                       \
