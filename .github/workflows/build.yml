@@ -78,7 +78,7 @@ jobs:
           sudo sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/ubuntu.sources
           sudo apt-get update
           sudo apt-get build-dep -y obs-studio
-          sudo apt-get install -y ninja-build ccache git
+          sudo apt-get install -y ninja-build ccache git libsimde-dev
 
       - name: Build libobs 33.0.1 from source
         run: |
@@ -89,7 +89,9 @@ jobs:
           cmake --build /tmp/obs-build --target libobs -j "$(nproc)"
 
       - name: Configure CMake
-        run: cmake -S . -B build_x86_64 --preset ubuntu-ci-x86_64 -Dlibobs_DIR=/tmp/obs-build/libobs
+        # CMAKE_MODULE_PATH lets libobsConfig.cmake resolve its find_dependency(SIMDe)
+        # through the obs-studio finder modules.
+        run: cmake -S . -B build_x86_64 --preset ubuntu-ci-x86_64 -Dlibobs_DIR=/tmp/obs-build/libobs -DCMAKE_MODULE_PATH=/tmp/obs-studio/cmake/finders
 
       - name: Build
         run: cmake --build build_x86_64
