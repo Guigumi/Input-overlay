@@ -48,7 +48,7 @@ float4 PSDrawKeyboardBorder(KeyboardVertInOut vert_in) : TARGET
 	float corner = 0.16f;
 	float thickness = 0.045f;
 	float2 q = abs(centered) - (0.5f - corner);
-	float outside = max(q, 0.0f);
+	float2 outside = max(q, 0.0f);
 	float distance = length(outside) + min(max(q.x, q.y), 0.0f) - corner;
 	float alpha = 1.0f - smoothstep(0.0f, thickness, abs(distance));
 	alpha *= opacity;
@@ -60,7 +60,7 @@ float4 PSDrawKeyboardProcedural(KeyboardVertInOut vert_in) : TARGET
 	float2 centered = vert_in.uv - 0.5f;
 	float corner = min(max(corner_radius, 0.0f), 0.28f);
 	float2 q = abs(centered) - (0.5f - corner);
-	float outside = max(q, 0.0f);
+	float2 outside = max(q, 0.0f);
 	float signed_distance = length(outside) + min(max(q.x, q.y), 0.0f) - corner;
 	float alpha = 1.0f - smoothstep(0.0f, 0.015f, signed_distance);
 	alpha *= opacity;

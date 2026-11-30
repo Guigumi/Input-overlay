@@ -134,13 +134,18 @@ bool mouse_cursor_tick(struct mouse_cursor_state *cursor)
 	const bool was_visible = cursor->visible;
 	const int monitor_index = mouse_cursor_valid_monitor_index(cursor->monitor_index);
 	const bool relative_available = mouse_capture_relative_available();
-	const int active_mode = cursor->configured_mode == MOUSE_CURSOR_MODE_AUTOMATIC
-					? (relative_available && mouse_capture_detect_game_mode()
-						   ? MOUSE_CURSOR_MODE_GAME
-						   : MOUSE_CURSOR_MODE_DESKTOP)
-					: (cursor->configured_mode == MOUSE_CURSOR_MODE_GAME && !relative_available
-						   ? MOUSE_CURSOR_MODE_DESKTOP
-						   : cursor->configured_mode);
+	const bool absolute_available = mouse_capture_absolute_available();
+	int active_mode;
+	if (cursor->configured_mode == MOUSE_CURSOR_MODE_AUTOMATIC)
+		active_mode = relative_available && (mouse_capture_detect_game_mode() || !absolute_available)
+				      ? MOUSE_CURSOR_MODE_GAME
+				      : MOUSE_CURSOR_MODE_DESKTOP;
+	else
+		active_mode = cursor->configured_mode;
+	if (active_mode == MOUSE_CURSOR_MODE_GAME && !relative_available)
+		active_mode = MOUSE_CURSOR_MODE_DESKTOP;
+	else if (active_mode == MOUSE_CURSOR_MODE_DESKTOP && !absolute_available && relative_available)
+		active_mode = MOUSE_CURSOR_MODE_GAME;
 	const bool mode_changed = cursor->tracking_initialized && cursor->active_mode != active_mode;
 	const bool monitor_changed = cursor->tracking_initialized && cursor->active_monitor_index != monitor_index;
 

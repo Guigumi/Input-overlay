@@ -38,6 +38,11 @@ bool mouse_capture_get_monitor_name(size_t index, char *name, size_t name_size);
  * invalid index falls back to the complete virtual desktop. */
 bool mouse_capture_sample_position(int monitor_index, float *x, float *y);
 
+/* Returns false when the platform cannot track the global pointer (Wayland
+ * exposes XWayland coordinates that stay frozen outside X11 windows), so
+ * automatic mode should fall back to relative motion instead. */
+bool mouse_capture_absolute_available(void);
+
 /* Shared Raw Input totals. Each source keeps its own previous snapshot so
  * multiple sources receive the same relative motion. */
 void mouse_capture_get_relative_totals(int64_t *x, int64_t *y);

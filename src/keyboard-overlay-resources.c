@@ -1,5 +1,6 @@
 #include "keyboard-overlay-resources.h"
 
+#include "keyboard-bitmap-font.h"
 #include "keyboard-overlay-keys.h"
 #include "keyboard-overlay-layout.h"
 
@@ -146,25 +147,84 @@ static gs_texture_t *keyboard_resources_create_label_texture(const char *text, o
 	return texture;
 }
 #else
-/* Non-Windows builds have no GDI text rendering yet (stage 2+). Return a
- * transparent texture so the key body still draws and the label cache stays
- * valid instead of logging a warning on every update. */
+/* Non-Windows builds rasterize labels with the embedded 5x7 bitmap font:
+ * GDI is Windows-only and FreeType would add a build dependency. */
 static gs_texture_t *keyboard_resources_create_label_texture(const char *text, obs_data_t *font, float key_width,
 									float key_height, float spacing, bool font_auto_size)
 {
-	(void)text;
-	(void)font;
-	(void)spacing;
-	(void)font_auto_size;
-	if (key_width <= 0.0f || key_height <= 0.0f)
+	if (!text || !*text || key_width <= 0.0f || key_height <= 0.0f)
 		return NULL;
-	const uint32_t width = (uint32_t)ceilf(key_width);
-	const uint32_t height = (uint32_t)ceilf(key_height);
-	uint8_t *pixels = bzalloc((size_t)width * height * 4u);
+	uint32_t supersample = 1u;
+	const float max_key_dimension = fmaxf(key_width, key_height);
+	while (supersample < KEY_LABEL_SUPERSAMPLE_MAX &&
+	       (uint32_t)ceilf(max_key_dimension * (float)(supersample + 1)) <= KEY_LABEL_TEXTURE_MAX)
+		supersample++;
+	const uint32_t texture_width = (uint32_t)ceilf(key_width * supersample);
+	const uint32_t texture_height = (uint32_t)ceilf(key_height * supersample);
+
+	const size_t length = strlen(text);
+	const uint32_t advance = KEYBOARD_FONT_CELL_W + 1u;
+	const uint32_t text_width = (uint32_t)length * advance - 1u;
+	const uint32_t text_height = KEYBOARD_FONT_CELL_H;
+	const float max_width = (float)texture_width * 0.86f;
+	const float max_height = (float)texture_height * 0.86f;
+
+	float scale;
+	if (font_auto_size) {
+		float ratio = 0.55f;
+		if (spacing < 4.0f)
+			ratio *= 0.9f;
+		if (length > 3)
+			ratio = fminf(ratio, 0.42f);
+		if (length > 5)
+			ratio = fminf(ratio, 0.35f);
+		scale = fminf(key_width, key_height) * ratio * (float)supersample / (float)text_height;
+	} else {
+		const int64_t configured = font ? obs_data_get_int(font, "size") : 0;
+		const int64_t font_size = configured > 0 ? configured : KEY_LABEL_FONT_SIZE_DEFAULT;
+		scale = (float)font_size * fminf(key_width, key_height) / KEY_LABEL_REFERENCE_SIZE * (float)supersample /
+			(float)text_height;
+	}
+	scale = fminf(scale, max_width / (float)text_width);
+	scale = fminf(scale, max_height / (float)text_height);
+	const uint32_t pixel_scale = (uint32_t)fmaxf(1.0f, floorf(scale));
+
+	uint8_t *pixels = bzalloc((size_t)texture_width * texture_height * 4u);
+	const int origin_x = ((int)texture_width - (int)(text_width * pixel_scale)) / 2;
+	const int origin_y = ((int)texture_height - (int)(text_height * pixel_scale)) / 2;
+	for (size_t i = 0; i < length; i++) {
+		const unsigned char c = (unsigned char)text[i];
+		if (c < KEYBOARD_FONT_FIRST || c > KEYBOARD_FONT_LAST)
+			continue;
+		const unsigned char *glyph = keyboard_bitmap_font[c - KEYBOARD_FONT_FIRST];
+		for (uint32_t col = 0; col < KEYBOARD_FONT_CELL_W; col++) {
+			for (uint32_t row = 0; row < KEYBOARD_FONT_CELL_H; row++) {
+				if (!(glyph[col] & (1u << row)))
+					continue;
+				const int x0 = origin_x + ((int)i * (int)advance + (int)col) * (int)pixel_scale;
+				const int y0 = origin_y + (int)row * (int)pixel_scale;
+				for (uint32_t dy = 0; dy < pixel_scale; dy++) {
+					if (y0 + (int)dy < 0 || y0 + (int)dy >= (int)texture_height)
+						continue;
+					for (uint32_t dx = 0; dx < pixel_scale; dx++) {
+						const int x = x0 + (int)dx;
+						if (x < 0 || x >= (int)texture_width)
+							continue;
+						uint8_t *px = pixels + ((size_t)(y0 + (int)dy) * texture_width + (size_t)x) * 4u;
+						px[0] = 255;
+						px[1] = 255;
+						px[2] = 255;
+						px[3] = 255;
+					}
+				}
+			}
+		}
+	}
+
 	const uint8_t *levels[] = {pixels};
 	gs_texture_t *texture = NULL;
 	obs_enter_graphics();
-	texture = gs_texture_create(width, height, GS_BGRA, 1, levels, 0);
+	texture = gs_texture_create(texture_width, texture_height, GS_BGRA, 1, levels, 0);
 	obs_leave_graphics();
 	bfree(pixels);
 	return texture;

@@ -206,6 +206,11 @@ void mouse_capture_get_relative_totals(int64_t *x, int64_t *y)
 	ReleaseSRWLockShared(&relative_input_lock);
 }
 
+bool mouse_capture_absolute_available(void)
+{
+	return true;
+}
+
 bool mouse_capture_relative_available(void)
 {
 	if (!InterlockedCompareExchange(&raw_input_registered, 0, 0))

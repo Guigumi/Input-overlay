@@ -49,6 +49,11 @@ bool mouse_capture_relative_available(void)
 	return false;
 }
 
+bool mouse_capture_absolute_available(void)
+{
+	return true;
+}
+
 bool mouse_capture_detect_game_mode(void)
 {
 	return false;

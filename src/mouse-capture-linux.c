@@ -9,6 +9,7 @@
 
 #include <stdatomic.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 static bool capture_initialized;
 static atomic_bool relative_input_seen;
@@ -60,6 +61,12 @@ bool mouse_capture_get_monitor_name(size_t index, char *name, size_t name_size)
 bool mouse_capture_sample_position(int monitor_index, float *x, float *y)
 {
 	return mouse_capture_linux_x11_sample_position(monitor_index, x, y);
+}
+
+bool mouse_capture_absolute_available(void)
+{
+	const char *wayland = getenv("WAYLAND_DISPLAY");
+	return !wayland || !*wayland;
 }
 
 void mouse_capture_get_relative_totals(int64_t *x, int64_t *y)
