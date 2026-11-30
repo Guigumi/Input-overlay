@@ -59,7 +59,7 @@ static void mouse_overlay_add_monitor_property(obs_properties_t *props)
 	const size_t monitor_count = mouse_capture_get_monitor_count();
 	for (size_t i = 0; i < monitor_count; i++) {
 		char monitor_name[MOUSE_CAPTURE_MONITOR_NAME_MAX];
-		char monitor_label[MOUSE_CAPTURE_MONITOR_NAME_MAX + 16];
+		char monitor_label[MOUSE_CAPTURE_MONITOR_NAME_MAX + 24];
 		if (!mouse_capture_get_monitor_name(i, monitor_name, sizeof(monitor_name)))
 			continue;
 		snprintf(monitor_label, sizeof(monitor_label), "%zu: %.*s", i + 1, (int)(sizeof(monitor_name) - 1),
