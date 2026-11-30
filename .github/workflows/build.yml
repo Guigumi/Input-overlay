@@ -82,7 +82,7 @@ jobs:
 
       - name: Build libobs 33.0.1 from source
         run: |
-          git clone --depth 1 --branch 33.0.1 https://github.com/obsproject/obs-studio.git /tmp/obs-studio
+          git clone --depth 1 --branch 33.0.1 --recurse-submodules --shallow-submodules https://github.com/obsproject/obs-studio.git /tmp/obs-studio
           cmake -S /tmp/obs-studio -B /tmp/obs-build -G Ninja -DCMAKE_BUILD_TYPE=Release \
             -DENABLE_UI=OFF -DENABLE_BROWSER=OFF -DENABLE_WAYLAND=OFF -DENABLE_PIPEWIRE=OFF -DENABLE_WEBRTC=OFF \
             -DENABLE_AJA=OFF -DENABLE_DECKLINK=OFF
